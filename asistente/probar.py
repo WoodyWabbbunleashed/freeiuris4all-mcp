@@ -84,7 +84,7 @@ def main():
     threading.Thread(target=ia.serve_forever, daemon=True).start()
 
     ini = (AQUI / "ajustes.ini").read_text(encoding="utf-8")
-    for viejo, nuevo in [("http://localhost:3001/v1", f"http://127.0.0.1:{p_ia}/v1"),
+    for viejo, nuevo in [("https://openrouter.ai/api/v1", f"http://127.0.0.1:{p_ia}/v1"),
                          ("http://127.0.0.1:8000/mcp", f"http://127.0.0.1:{p_mcp}/mcp"),
                          ("mensajes_por_minuto = 6", "mensajes_por_minuto = 4"),
                          ("detras_de_proxy = si", "detras_de_proxy = no")]:
