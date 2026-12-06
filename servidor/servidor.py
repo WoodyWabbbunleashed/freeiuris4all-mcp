@@ -255,7 +255,17 @@ def _lista(filas, total, limite, que):
     return f"{total} {que}:\n\n" + "\n".join(lineas) + mas
 
 
+# Abreviaturas -> trozo del nombre con que el TC cita la norma (comprobados en la tabla articulo el 06/12/2026).
+NORMA_TC = {"ce": "Constitución", "constitucion espanola": "Constitución", "lec": "Ley 1/2000", "cc": "código civil",
+            "cp": "Ley Orgánica 10/1995", "lecrim": "enjuiciamiento criminal", "lotc": "Ley Orgánica 2/1979",
+            "lopj": "Ley Orgánica 6/1985", "et": "estatuto de los trabajadores", "ljca": "Ley 29/1998",
+            "lrjs": "Ley 36/2011", "loreg": "Ley Orgánica 5/1985", "cedh": "Convenio europeo para la protección",
+            "lbrl": "Ley 7/1985", "lpac": "Ley 39/2015", "lrjsp": "Ley 40/2015", "lgt": "Ley 58/2003",
+            "logp": "Ley Orgánica 1/1979"}
+
+
 def sentencias_por_articulo(articulo, norma="Constitución", tipo="STC", limite=50):
+    norma = NORMA_TC.get(" ".join((norma or "").lower().split()), norma)
     m = re.search(r"\d+(?:\.\d+)*", str(articulo))
     if not m:
         raise ValueError("Indica el número del artículo, p. ej. '24' o '24.2'.")

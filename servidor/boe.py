@@ -124,27 +124,102 @@ def _buscar(texto, limite):
     return datos.get("data") or []
 
 
+# Abreviaturas y nombres usuales -> ley VIGENTE (identificadores comprobados el 06/12/2026 contra el título del BOE).
+# Sin esta tabla, "CP" o "ET" acababan en normas sin relación (búsqueda por título en el BOE).
+ABREVIATURAS = {
+    "ce": "BOE-A-1978-31229", "constitucion": "BOE-A-1978-31229", "constitucion espanola": "BOE-A-1978-31229",
+    "cc": "BOE-A-1889-4763", "cp": "BOE-A-1995-25444", "lec": "BOE-A-2000-323", "lecrim": "BOE-A-1882-6036",
+    "lecr": "BOE-A-1882-6036", "et": "BOE-A-2015-11430", "lopj": "BOE-A-1985-12666", "lotc": "BOE-A-1979-23709",
+    "lgt": "BOE-A-2003-23186", "lgss": "BOE-A-2015-11724", "trlgss": "BOE-A-2015-11724",
+    "ley general de la seguridad social": "BOE-A-2015-11724", "lsc": "BOE-A-2010-10544", "lau": "BOE-A-1994-26003",
+    "lph": "BOE-A-1960-10906", "lh": "BOE-A-1946-2453", "ccom": "BOE-A-1885-6627", "cco": "BOE-A-1885-6627",
+    "ljca": "BOE-A-1998-16718", "lrjs": "BOE-A-2011-15936", "loreg": "BOE-A-1985-11672", "logp": "BOE-A-1979-23708",
+    "lpac": "BOE-A-2015-10565", "lpacap": "BOE-A-2015-10565", "lrjsp": "BOE-A-2015-10566", "lcsp": "BOE-A-2017-12902",
+    "ley de contratos del sector publico": "BOE-A-2017-12902", "lopdgdd": "BOE-A-2018-16673",
+    "lopd": "BOE-A-2018-16673", "ley de proteccion de datos": "BOE-A-2018-16673", "trlgdcu": "BOE-A-2007-20555",
+    "lgdcu": "BOE-A-2007-20555", "ley de consumidores": "BOE-A-2007-20555", "trlc": "BOE-A-2020-4859",
+    "lc": "BOE-A-2020-4859", "ley concursal": "BOE-A-2020-4859", "lirpf": "BOE-A-2006-20764",
+    "ley del irpf": "BOE-A-2006-20764", "irpf": "BOE-A-2006-20764", "liva": "BOE-A-1992-28740",
+    "ley del iva": "BOE-A-1992-28740", "iva": "BOE-A-1992-28740", "lis": "BOE-A-2014-12328",
+    "lbrl": "BOE-A-1985-5392", "lcs": "BOE-A-1980-22501", "lcch": "BOE-A-1985-14880", "ley cambiaria": "BOE-A-1985-14880",
+    "ljv": "BOE-A-2015-7391", "lcgc": "BOE-A-1998-8789", "lcd": "BOE-A-1991-628", "ldc": "BOE-A-2007-12946",
+    "lorpm": "BOE-A-2000-641", "loex": "BOE-A-2000-544", "ley de extranjeria": "BOE-A-2000-544",
+    "lprl": "BOE-A-1995-24292", "lisos": "BOE-A-2000-15060", "lols": "BOE-A-1985-16660", "lcci": "BOE-A-2019-3814",
+    "lrc": "BOE-A-2011-12628", "ley del registro civil": "BOE-A-2011-12628", "lef": "BOE-A-1954-15431",
+    "trlpi": "BOE-A-1996-8930", "lpi": "BOE-A-1996-8930", "ley de propiedad intelectual": "BOE-A-1996-8930",
+    "trebep": "BOE-A-2015-11719", "ebep": "BOE-A-2015-11719", "lovg": "BOE-A-2004-21760",
+    "ley de patentes": "BOE-A-2015-8328", "ley de suelo": "BOE-A-2015-11723", "trlsru": "BOE-A-2015-11723",
+    "ley del suelo": "BOE-A-2015-11723", "ley de trafico": "BOE-A-2015-11722", "ley de seguridad vial": "BOE-A-2015-11722",
+    "lsv": "BOE-A-2015-11722", "ley de aguas": "BOE-A-2001-14276", "trla": "BOE-A-2001-14276",
+}
+RANGO_NUMERO = re.compile(r"^(ley organica|lo|ley|real decreto legislativo|rdleg|rdl|real decreto ley|real decreto|rd|"
+                          r"decreto legislativo|decreto ley|decreto)\s+(\d+)\s*/\s*(\d{4})\b")
+SIGLA_RANGO = {"lo": "ley organica", "rdleg": "real decreto legislativo", "rdl": "real decreto ley", "rd": "real decreto"}
+LEY_PROPIA = r"(ley|real decreto legislativo|decreto legislativo|real decreto ley|decreto ley|decreto de \d+ de \w+ de \d{4} por el que se aprueba)\b"
+DERIVADA = re.compile(r"^(correccion|orden|resolucion|instruccion|circular)\b|\b(modific\w*|reforma\w* de|desarroll\w*|"
+                      r"reglamento|medidas urgentes|se adoptan|deroga\w*|actualiza\w*)\b")
+
+
+def _anno(id_boe):
+    return int(id_boe.split("-")[2])
+
+
 def _identificar(nombre_ley):
+    """Identificador BOE de una ley por su nombre, abreviatura, número ("Ley 39/2015") o identificador. Si hay duda,
+    NO elige a ciegas: da la lista de candidatas para que la IA pase el identificador BOE-A-… exacto."""
     t = nombre_ley.strip()
     if re.fullmatch(r"BOE-[A-Z]-\d{4}-\d+", t, re.I):
         return t.upper()
+    buscada = _norm(t).rstrip(".")
+    if buscada in ABREVIATURAS:
+        return ABREVIATURAS[buscada]
     filas = abrir().execute("SELECT id_boe, nombre, titulo FROM ley").fetchall()
-    buscada = _norm(t)
-    for f in filas:
-        if buscada in (_norm(f[1]), _norm(f[2]).rstrip(".")):
-            return f[0]
+    m = RANGO_NUMERO.match(buscada)
+    if m:  # "Ley 39/2015", "LO 3/2018", "RDLeg 1/2010": el título del BOE empieza así
+        prefijo = f"{SIGLA_RANGO.get(m[1], m[1])} {m[2]}/{m[3]}"
+        cand = [f for f in filas if re.match(re.escape(prefijo) + r"\b", _norm(f[2]))]
+        if len(cand) == 1:
+            return cand[0][0]
+    exactas = [f for f in filas if buscada in (_norm(f[1]).rstrip("."), _norm(f[2]).rstrip("."))]
+    exactas = [f for f in exactas if not DERIVADA.search(_norm(f[2]))] or exactas  # no la ley que la reforma
+    if exactas:  # mismo nombre (p. ej. una ley derogada y su sucesora): la más reciente
+        return max(exactas, key=lambda f: _anno(f[0]))[0]
     clave = clave_norma(t)
     if clave:
         for f in filas:
             if clave_norma(f[2]) == clave:
                 return f[0]
-    cand = [f for f in filas if buscada in _norm(f[1])]
-    if len(cand) == 1:
+    def propia(f):  # el título ES el de esa ley (no una norma que solo la menciona)
+        n = _norm(f[2]).rstrip(". ")
+        return n.endswith(buscada) and re.match(LEY_PROPIA, n) and not DERIVADA.search(n)
+
+    cand = [f for f in filas if buscada in _norm(f[1]) and not DERIVADA.search(_norm(f[1]))]
+    final = [f for f in cand if propia(f)]
+    if final:  # varias que acaban en ese nombre: la de título más corto (la propia ley, no otra que la cita)
+        return min(final, key=lambda f: len(f[2]))[0]
+    if len(cand) == 1 and buscada == _norm(cand[0][1]).rstrip("."):
         return cand[0][0]
-    res = _buscar(re.sub(r"[^\w\s/.-]", " ", t), 1)
-    if res:
-        return res[0]["identificador"]
-    raise ValueError(f"No encuentro la ley «{nombre_ley}» en el BOE. Usa buscar_ley y pasa su identificador BOE-A-….")
+    if not final:  # en el BOE completo (también normas que FreeIuris4All no tiene en la lista)
+        res = _buscar(re.sub(r"[^\w\s/.-]", " ", t), 10)
+        palabras = [p for p in buscada.split() if len(p) > 3]
+        extra = [(x["identificador"], x.get("titulo", ""), x.get("titulo", "")) for x in res
+                 if all(p in _norm(x.get("titulo", "")) for p in palabras) and x.get("estatus_derogacion") != "S"
+                 and not DERIVADA.search(_norm(x.get("titulo", "")))]
+        final = [f for f in extra if propia(f)]
+        if final:
+            return min(final, key=lambda f: len(f[2]))[0]
+        cand += [f for f in extra if f[0] not in {c[0] for c in cand}]
+    if cand:
+        lista = "\n".join(f"{f[0]} · {' '.join(f[2].split())[:160]}" for f in
+                          sorted(cand, key=lambda f: -_anno(f[0]))[:10])
+        raise ValueError(f"«{nombre_ley}» puede ser varias normas. Vuelve a llamar con el identificador exacto "
+                         f"(BOE-A-…) de la que buscas:\n{lista}")
+    raise ValueError(f"No encuentro la ley «{nombre_ley}». Usa buscar_ley con palabras de su título y pasa su "
+                     "identificador BOE-A-….")
+
+
+assert all(re.fullmatch(r"BOE-A-\d{4}-\d+", v) for v in ABREVIATURAS.values())
+assert RANGO_NUMERO.match("ley 39/2015") and RANGO_NUMERO.match("lo 3/2018")[1] == "lo"
 
 
 def _metadatos(id_boe):
