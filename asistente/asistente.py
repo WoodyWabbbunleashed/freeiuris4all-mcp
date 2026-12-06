@@ -206,13 +206,15 @@ def llamar_ia(mensajes, usar_herramientas):
         if usar_herramientas:
             cuerpo["tools"] = herramientas()
         pet = urllib.request.Request(A["proveedor_url"] + "/chat/completions", json.dumps(cuerpo).encode(),
-                                     {"Content-Type": "application/json", "Authorization": f"Bearer {CLAVE}"})
+                                     {"Content-Type": "application/json", "Authorization": f"Bearer {CLAVE}",
+                                      "User-Agent": "FreeIuris4All-asistente/1.0"})  # el UA de urllib lo bloquean algunos cortafuegos (403)
         try:
             with urllib.request.urlopen(pet, timeout=A["espera_maxima"]) as r:
                 return json.loads(r.read())["choices"][0]["message"]
         except urllib.error.HTTPError as e:
             ultimo = e.code
-            registrar("proveedor: HTTP", e.code, "con el modelo", modelo)
+            motivo = e.read()[:200].decode("utf-8", "replace").replace(CLAVE, "***") if CLAVE else ""
+            registrar("proveedor: HTTP", e.code, "con el modelo", modelo, "·", motivo.replace("\n", " "))
             if e.code == 400 and usar_herramientas:
                 raise ErrorProveedor("sin_herramientas")
         except Exception as e:  # noqa: BLE001  (red, tiempo agotado, respuesta rara)
