@@ -368,10 +368,10 @@ HERRAMIENTAS = {
         "FreeIuris4All está al día. Acepta el nombre ('Código Civil', 'LEC') o el identificador BOE-A-….",
         {"ley": T}, ["ley"]),
     "leer_articulo": (boe.leer_articulo,
-        "Texto LITERAL de un artículo de cualquier ley consolidada del BOE, en la versión vigente en una fecha "
+        "Texto LITERAL de un artículo (o de una disposición adicional, transitoria, derogatoria o final: 'disposición transitoria segunda', 'DA 1ª') de cualquier ley consolidada del BOE, en la versión vigente en una fecha "
         "(AAAA-MM-DD; por defecto hoy). DOBLE VERIFICACIÓN: compara la copia de FreeIuris4All con el BOE en directo y "
         "avisa si no coinciden. Cítalo tal cual con su enlace.",
-        {"ley": T, "articulo": {"type": "string", "maxLength": 20}, "fecha": {"type": "string", "maxLength": 10}},
+        {"ley": T, "articulo": {"type": "string", "maxLength": 60}, "fecha": {"type": "string", "maxLength": 10}},
         ["ley", "articulo"]),
     "informar_incidencia": (lambda tipo, referencia="", detalle="": (
         incidencias.registrar(tipo, referencia, detalle, "ia"), "Gracias: incidencia registrada.")[1],

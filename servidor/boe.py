@@ -85,6 +85,53 @@ def clave_articulo(texto):
     return None
 
 
+# Disposiciones (adicional, transitoria, derogatoria, final): la copia local solo guarda artículos -> se leen del BOE.
+TIPO_DISP = {"adicional": "da", "adic": "da", "transitoria": "dt", "trans": "dt", "derogatoria": "dd", "derog": "dd",
+             "final": "df", "da": "da", "dt": "dt", "dd": "dd", "df": "df"}
+ORD_BASE = {"primera": 1, "primero": 1, "segunda": 2, "segundo": 2, "tercera": 3, "tercero": 3, "cuarta": 4,
+            "cuarto": 4, "quinta": 5, "quinto": 5, "sexta": 6, "sexto": 6, "septima": 7, "septimo": 7, "setima": 7,
+            "octava": 8, "octavo": 8, "novena": 9, "noveno": 9, "undecima": 11, "undecimo": 11, "duodecima": 12,
+            "duodecimo": 12}
+ORD_DECENA = {"decim": 10, "vigesim": 20, "trigesim": 30, "cuadragesim": 40, "quincuagesim": 50, "sexagesim": 60,
+              "septuagesim": 70, "octogesim": 80, "nonagesim": 90, "centesim": 100}
+
+
+def _ordinal(palabras):
+    """['decimotercera'] -> 13; ['vigesima', 'primera'] -> 21; ['unica'] -> 'u'; ['3a'] -> 3."""
+    total = 0
+    for w in palabras:
+        if w in ("unica", "unico"):
+            return "u" if not total else None
+        m = re.fullmatch(r"(\d+)(?:a|o)?", w)
+        if m:
+            return int(m[1]) if not total else None
+        if w in ORD_BASE:
+            return total + ORD_BASE[w]
+        dec = next((k for k in ORD_DECENA if w.startswith(k)), None)
+        if not dec:
+            break
+        total += ORD_DECENA[dec]
+        resto = re.sub(r"^[ao]", "", w[len(dec):])
+        if resto in ORD_BASE:
+            return total + ORD_BASE[resto]
+        if resto:
+            break
+    return total or None
+
+
+def clave_disposicion(texto):
+    """'Disposición adicional primera. …' / 'DA 1ª' / 'disp. trans. segunda' -> 'da1'; 'disposición final única' -> 'dfu'."""
+    t = _norm((texto or "").replace("ª", "a").replace("º", "o")).replace(".", " ")
+    m = re.match(r"(?:disposicion|disp)\s+(\w+)\s+(.*)$", t) or re.match(r"(da|dt|dd|df)\s*(.*)$", t)
+    if not m or m[1] not in TIPO_DISP:
+        return None
+    sufijos = SUFIJOS.split("|")
+    palabras = m[2].split()[:4]
+    n = _ordinal([w for w in palabras if w not in sufijos])
+    suf = next((w for w in palabras if w in sufijos), "")
+    return f"{TIPO_DISP[m[1]]}{n}{suf}" if n else None
+
+
 def _norm(t):
     t = unicodedata.normalize("NFKD", (t or "").lower().replace("-", " "))
     return " ".join("".join(c for c in t if not unicodedata.combining(c)).split())
@@ -273,9 +320,13 @@ def estado_ley(ley):
 def leer_articulo(ley, articulo, fecha=None):
     """Artículo vigente en 'fecha' (AAAA-MM-DD; por defecto, hoy): texto del BOE en directo + huella de la copia local."""
     articulo = str(articulo).strip()
-    clave = clave_articulo(f"Artículo {articulo}")
-    if not clave:
-        raise ValueError("Indica el número del artículo, p. ej. '1902' o '18 bis'.")
+    disp = clave_disposicion(articulo)
+    clave = None if disp else clave_articulo(articulo if re.match(r"(?i)\s*art", articulo) else f"Artículo {articulo}")
+    if not clave and not disp:
+        raise ValueError("Indica el artículo ('1902', '18 bis') o la disposición ('disposición adicional primera', "
+                         "'DT 2ª', 'disposición final única').")
+    clave_de = clave_disposicion if disp else clave_articulo
+    buscado = disp or clave
     if fecha and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fecha):
         raise ValueError("La fecha va como AAAA-MM-DD, p. ej. 2005-06-30.")
     id_boe = _identificar(ley)
@@ -283,32 +334,34 @@ def leer_articulo(ley, articulo, fecha=None):
     con = abrir()
     local = con.execute("SELECT fecha_actualizacion FROM ley WHERE id_boe=?", (id_boe,)).fetchone()
     versiones = con.execute("SELECT bloque_id, fecha_vigencia, sha256 FROM bloque WHERE id_boe=? AND clave=?",
-                            (id_boe, clave)).fetchall()
+                            (id_boe, clave)).fetchall() if clave else []
     bloque_id = versiones[0][0] if versiones else None
     if not bloque_id or local[0] != meta["fecha_actualizacion"]:  # el BOE puede haber movido o creado el artículo
         indice = ET.fromstring(_get(f"/id/{id_boe}/texto/indice"))
         bloque_id = next((b.findtext("id") for b in indice.iter("bloque")
-                          if clave_articulo(b.findtext("titulo")) == clave), None)
+                          if clave_de(b.findtext("titulo")) == buscado), None)
         if not bloque_id:
-            raise ValueError(f"El BOE no tiene el artículo {articulo} en {meta['titulo']} ({id_boe}).")
+            raise ValueError(f"El BOE no tiene {'la' if disp else 'el artículo'} {articulo} en {meta['titulo']} ({id_boe}).")
     vivo = ET.fromstring(_get(f"/id/{id_boe}/texto/bloque/{urllib.parse.quote(bloque_id)}")).find("data/bloque")
     v = _version(vivo, fecha) if vivo is not None else None
     if v is None:
-        raise ValueError(f"El artículo {articulo} no estaba vigente en {fecha or 'la fecha pedida'}.")
+        raise ValueError(f"{'La' if disp else 'El artículo'} {articulo} no estaba vigente en {fecha or 'la fecha pedida'}.")
     vivo_vig, vivo_sha = v.get("fecha_vigencia"), huella(v)
 
     limite = (fecha or "9999-12-31").replace("-", "")
     propias = [x for x in versiones if x[0] == bloque_id and (x[1] or "0") <= limite]
     copia = max(propias, key=lambda x: x[1]) if propias else None
     if copia is None:
-        control = "No está en la copia de FreeIuris4All: texto tomado EN DIRECTO del BOE."
+        control = ("Texto tomado EN DIRECTO del BOE (la copia de FreeIuris4All solo guarda artículos)." if disp
+                   else "No está en la copia de FreeIuris4All: texto tomado EN DIRECTO del BOE.")
     elif copia[1] == vivo_vig and copia[2] == vivo_sha:
         control = "DOBLE VERIFICACIÓN: la copia de FreeIuris4All y el BOE en directo COINCIDEN carácter a carácter."
     else:
         control = (f"ATENCIÓN: la copia de FreeIuris4All (versión desde {_fecha(copia[1])}) NO coincide con el BOE en "
                    f"directo (versión desde {_fecha(vivo_vig)}): el BOE la ha actualizado. Se da el texto del BOE.")
     derogada = " · LA LEY ESTÁ DEROGADA" if meta["estatus_derogacion"] == "S" else ""
-    return (f"Artículo {articulo} de {meta['titulo']} ({id_boe}){derogada}\n"
+    etiqueta = (vivo.get("titulo") or "").split(".")[0].strip() or f"Artículo {articulo}"
+    return (f"{etiqueta} de {meta['titulo']} ({id_boe}){derogada}\n"
             f"Versión vigente desde {_fecha(vivo_vig)}"
             + (f" (en la fecha pedida, {fecha})" if fecha else " (vigente hoy)") + "\n"
             f"{enlaces(id_boe, bloque_id)}\n{control}\n\n"
