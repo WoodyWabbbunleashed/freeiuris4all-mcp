@@ -259,7 +259,7 @@ def responder(historial):
     else:
         texto = "He hecho demasiadas consultas sin llegar a una respuesta. Prueba a concretar la pregunta."
     # TODO (fase posterior): aquí se engancharía el aviso por correo al titular / agenda, si se aprueba.
-    if "asesoramiento jurídico" not in texto.lower():
+    if A.get("aviso_final") and "asesoramiento jurídico" not in texto.lower():  # vacío = sin aviso (06/12/2026)
         texto += "\n\n" + A["aviso_final"]
     return sin_clave(texto)
 

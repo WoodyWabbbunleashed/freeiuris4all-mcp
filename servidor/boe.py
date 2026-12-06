@@ -7,6 +7,8 @@ API de datos abiertos del BOE (reutilización permitida). Como mucho UNA petici�
 """
 import hashlib
 import json
+import os
+from pathlib import Path
 import re
 import threading
 import time
@@ -22,6 +24,18 @@ AVISO = ("Texto del BOE consolidado (sin valor jurídico oficial según el propi
 _turno = threading.Lock()  # una petición al BOE cada vez, con 1 s entre ellas, para todos los usuarios
 _ultima = 0.0
 abrir = None  # lo pone servidor.py: función que abre mcp_publico.sqlite en solo lectura
+WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstrip("/")
+# Página de cada ley en la web de FreeIuris4All (la crea scripts/leyes_web.py). Ancla del artículo = la del BOE.
+PAGINAS = json.loads(Path(__file__).with_name("leyes_web.json").read_text(encoding="utf-8"))
+
+
+def enlaces(id_boe, bloque=None):
+    """Enlace a FreeIuris4All primero (si la ley tiene página) y al BOE después."""
+    ancla = f"#{bloque}" if bloque else ""
+    boe = f"https://www.boe.es/buscar/act.php?id={id_boe}{ancla}"
+    if id_boe in PAGINAS:
+        return f"URL: {WEB}{PAGINAS[id_boe]}{ancla}\nBOE: {boe}"
+    return f"URL: {boe} (esta ley aún no tiene página en FreeIuris4All)"
 
 
 def _get(ruta, xml=True):
@@ -161,7 +175,8 @@ def buscar_ley(texto, limite=10):
     if not res:
         return f"El BOE no tiene leyes consolidadas cuyo título contenga «{texto}»."
     lineas = [f"{x['identificador']} · {x.get('titulo', '')}"
-              + (" · DEROGADA" if x.get("estatus_derogacion") == "S" else "") for x in res]
+              + (" · DEROGADA" if x.get("estatus_derogacion") == "S" else "")
+              + (f" · {WEB}{PAGINAS[x['identificador']]}" if x["identificador"] in PAGINAS else "") for x in res]
     return f"Leyes consolidadas del BOE para «{texto}» (más recientes primero):\n" + "\n".join(lineas)
 
 
@@ -177,7 +192,7 @@ def estado_ley(ley):
         (f"Copia de FreeIuris4All: actualización {local[0]} (descargada {local[1][:10]}) → "
          + ("AL DÍA" if local[0] == m["fecha_actualizacion"] else "DESFASADA: el BOE la ha actualizado después")
          if local else "Copia de FreeIuris4All: no guardada (se consulta en directo)."),
-        f"Texto consolidado: {m['url_html_consolidada'] or 'https://www.boe.es/buscar/act.php?id=' + id_boe}"])
+        enlaces(id_boe)])
 
 
 def leer_articulo(ley, articulo, fecha=None):
@@ -221,5 +236,5 @@ def leer_articulo(ley, articulo, fecha=None):
     return (f"Artículo {articulo} de {meta['titulo']} ({id_boe}){derogada}\n"
             f"Versión vigente desde {_fecha(vivo_vig)}"
             + (f" (en la fecha pedida, {fecha})" if fecha else " (vigente hoy)") + "\n"
-            f"Enlace: https://www.boe.es/buscar/act.php?id={id_boe}#{bloque_id}\n{control}\n\n"
-            "=== TEXTO LITERAL ===\n" + "\n".join(parrafos(v)) + f"\n=== FIN DEL TEXTO ===\n{AVISO}")
+            f"{enlaces(id_boe, bloque_id)}\n{control}\n\n"
+            "=== TEXTO LITERAL ===\n" + "\n".join(parrafos(v)) + "\n=== FIN DEL TEXTO ===")

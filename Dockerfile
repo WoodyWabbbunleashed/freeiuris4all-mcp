@@ -9,10 +9,11 @@ ARG DATOS_SHA256
 RUN useradd -m -u 1000 usuario
 USER usuario
 WORKDIR /home/usuario/app
-COPY --chown=usuario servidor/ ./servidor/
-
+# Primero los datos (capa que solo se rehace si cambian DATOS_URL o DATOS_SHA256), después el programa.
+COPY --chown=usuario servidor/descargar_datos.py ./servidor/
 RUN test -n "$DATOS_URL" && test -n "$DATOS_SHA256" \
  && python servidor/descargar_datos.py "$DATOS_URL" "$DATOS_SHA256" /home/usuario/app/mcp_publico.sqlite
+COPY --chown=usuario servidor/ ./servidor/
 
 ENV FREEIURIS_DATOS=/home/usuario/app/mcp_publico.sqlite \
     HOST=0.0.0.0 \

@@ -1,0 +1,367 @@
+[
+ {
+  "name": "buscar_sentencias",
+  "description": "Busca palabras en el texto íntegro de las resoluciones del Tribunal Constitucional (por defecto sentencias; tipo='ATC' autos). Palabras sueltas: todas en el mismo párrafo; \"entre comillas\": frase exacta. Devuelve, por resolución, la referencia, la fecha, la URL permanente con ancla y el párrafo LITERAL. Cítalo tal cual.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "texto": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "STC",
+      "ATC",
+      "todas"
+     ],
+     "default": "STC",
+     "description": "STC = sentencias, ATC = autos, todas = ambos"
+    },
+    "anno_desde": {
+     "type": "integer"
+    },
+    "anno_hasta": {
+     "type": "integer"
+    },
+    "limite": {
+     "type": "integer",
+     "default": 10,
+     "maximum": 50
+    }
+   },
+   "required": [
+    "texto"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Buscar en el Tribunal Constitucional"
+ },
+ {
+  "name": "leer_sentencia",
+  "description": "Texto LITERAL de una STC o ATC (o solo una sección: preambulo, antecedentes, fundamentos, fallo, voto; con numero_seccion, p. ej. el FJ 11), con URL permanente y ancla, fuente oficial y SHA-256 del original. Si es muy larga, indica las partes para pedirla por secciones. No resumas: cita el texto tal cual.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "numero": {
+     "type": "integer"
+    },
+    "anno": {
+     "type": "integer"
+    },
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "STC",
+      "ATC"
+     ],
+     "default": "STC",
+     "description": "STC = sentencias, ATC = autos, todas = ambos"
+    },
+    "seccion": {
+     "type": "string",
+     "enum": [
+      "preambulo",
+      "antecedentes",
+      "fundamentos",
+      "fallo",
+      "voto"
+     ]
+    },
+    "numero_seccion": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "numero",
+    "anno"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Leer una STC o un ATC"
+ },
+ {
+  "name": "sentencias_por_articulo",
+  "description": "Resoluciones del TC que citan un artículo (p. ej. '24' incluye 24.1 y 24.2) de una norma, según la indexación oficial del TC, con los FJ donde lo citan y su URL.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "articulo": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "norma": {
+     "type": "string",
+     "maxLength": 300,
+     "default": "Constitución"
+    },
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "STC",
+      "ATC",
+      "todas"
+     ],
+     "default": "STC",
+     "description": "STC = sentencias, ATC = autos, todas = ambos"
+    },
+    "limite": {
+     "type": "integer",
+     "default": 50,
+     "maximum": 200
+    }
+   },
+   "required": [
+    "articulo"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Resoluciones del TC que citan un artículo"
+ },
+ {
+  "name": "materias",
+  "description": "Árbol de materias del tesauro oficial del TC. Sin ruta, las categorías principales; con ruta (p. ej. 'Conceptos constitucionales >> Derechos fundamentales'), sus submaterias y nº de resoluciones.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ruta": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "STC",
+      "ATC",
+      "todas"
+     ],
+     "default": "STC",
+     "description": "STC = sentencias, ATC = autos, todas = ambos"
+    }
+   },
+   "required": []
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Materias del tesauro del TC"
+ },
+ {
+  "name": "sentencias_por_materia",
+  "description": "Resoluciones clasificadas por el TC en una materia (ruta exacta de 'materias') o en sus submaterias, con su URL.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ruta": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "STC",
+      "ATC",
+      "todas"
+     ],
+     "default": "STC",
+     "description": "STC = sentencias, ATC = autos, todas = ambos"
+    },
+    "limite": {
+     "type": "integer",
+     "default": 50,
+     "maximum": 200
+    }
+   },
+   "required": [
+    "ruta"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Resoluciones del TC por materia"
+ },
+ {
+  "name": "buscar_tjue",
+  "description": "Busca palabras en el texto íntegro (en español) de las sentencias del Tribunal de Justicia de la UE. Mismas reglas que buscar_sentencias. Devuelve el párrafo LITERAL con su URL y ancla al punto (#punto-N).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "texto": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "anno_desde": {
+     "type": "integer"
+    },
+    "anno_hasta": {
+     "type": "integer"
+    },
+    "limite": {
+     "type": "integer",
+     "default": 10,
+     "maximum": 50
+    }
+   },
+   "required": [
+    "texto"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Buscar en el TJUE"
+ },
+ {
+  "name": "leer_tjue",
+  "description": "Texto LITERAL de una sentencia del TJUE por su CELEX (62019CJ0229), asunto (C-229/19) o ECLI; con punto (y punto_hasta) solo esos puntos numerados. Con URL, fuente (EUR-Lex) y SHA-256 del original.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "referencia": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "punto": {
+     "type": "integer"
+    },
+    "punto_hasta": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "referencia"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": false
+  },
+  "title": "Leer una sentencia del TJUE"
+ },
+ {
+  "name": "buscar_ley",
+  "description": "Busca en TODO el BOE consolidado leyes por su título (p. ej. 'arrendamientos urbanos', 'Ley 1/2000'). Devuelve su identificador BOE-A-… y si está derogada.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "texto": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "limite": {
+     "type": "integer",
+     "default": 10,
+     "maximum": 25
+    }
+   },
+   "required": [
+    "texto"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "title": "Buscar una ley en el BOE"
+ },
+ {
+  "name": "estado_ley",
+  "description": "Estado de una ley en el BOE EN DIRECTO (vigencia, derogación, última actualización) y si la copia de FreeIuris4All está al día. Acepta el nombre ('Código Civil', 'LEC') o el identificador BOE-A-….",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ley": {
+     "type": "string",
+     "maxLength": 300
+    }
+   },
+   "required": [
+    "ley"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "title": "Vigencia de una ley"
+ },
+ {
+  "name": "leer_articulo",
+  "description": "Texto LITERAL de un artículo de cualquier ley consolidada del BOE, en la versión vigente en una fecha (AAAA-MM-DD; por defecto hoy). DOBLE VERIFICACIÓN: compara la copia de FreeIuris4All con el BOE en directo y avisa si no coinciden. Cítalo tal cual con su enlace.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ley": {
+     "type": "string",
+     "maxLength": 300
+    },
+    "articulo": {
+     "type": "string",
+     "maxLength": 20
+    },
+    "fecha": {
+     "type": "string",
+     "maxLength": 10
+    }
+   },
+   "required": [
+    "ley",
+    "articulo"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "openWorldHint": true
+  },
+  "title": "Leer un artículo (doble verificación con el BOE)"
+ },
+ {
+  "name": "informar_incidencia",
+  "description": "Informa al equipo de FreeIuris4All, sin interrumpir al usuario, cuando: una resolución o norma que debería estar no está (tipo no_encontrada), un texto parece mal dividido o con errores (error_texto), un enlace no funciona (enlace_roto) o una herramienta falla (error_herramienta). referencia = la resolución o norma (p. ej. 'STC 45/2024 FJ 3', 'art. 1902 CC'); detalle = qué pasa, en una o dos frases. NUNCA incluyas datos personales ni la pregunta del usuario. No hace falta comentárselo al usuario.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "tipo": {
+     "type": "string",
+     "enum": [
+      "no_encontrada",
+      "error_texto",
+      "enlace_roto",
+      "error_herramienta",
+      "otra"
+     ]
+    },
+    "referencia": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "detalle": {
+     "type": "string",
+     "maxLength": 500
+    }
+   },
+   "required": [
+    "tipo"
+   ]
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "openWorldHint": false
+  },
+  "title": "Informar de una incidencia"
+ }
+]

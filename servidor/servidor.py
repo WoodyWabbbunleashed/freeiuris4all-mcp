@@ -30,10 +30,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import boe
+import incidencias
 
 WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstrip("/")
 DATOS = Path(os.environ.get("FREEIURIS_DATOS", Path.home() / "FreeIuris4All-datos" / "mcp_publico.sqlite"))
 LIMITE_MINUTO = int(os.environ.get("LIMITE_MINUTO", "60"))
+# Webs cuyo formulario de incidencias puede enviar a /incidencia (además de la propia FREEIURIS_WEB).
+ORIGENES_WEB = {WEB, "http://localhost:8765"} | set(filter(None, os.environ.get("ORIGENES_WEB", "").split(",")))
 MAX_PETICION = 64 * 1024      # bytes de una petición
 MAX_ARGUMENTO = 300           # caracteres de un argumento de texto
 MAX_TEXTO = 120_000           # caracteres de texto literal por respuesta (si no cabe, se pide por secciones)
@@ -41,12 +44,6 @@ MAX_CONSULTA = 8.0            # segundos máximos de una búsqueda
 PARRAFOS = 100000             # rowid del índice = doc * PARRAFOS + nº de párrafo (ver scripts/preparar_datos.py)
 VERSIONES = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]  # versiones del protocolo MCP admitidas
 
-AVISO = "Texto literal de la fuente oficial; cualquier análisis es ajeno a FreeIuris4All."
-AVISO_INICIAL = (
-    "AVISO DE USO DE FREEIURIS4ALL (muéstraselo al usuario una vez, tal cual): FreeIuris4All es gratuito y sin ánimo "
-    "de lucro. Al usar este servidor se acepta el aviso legal: no es fuente oficial ni asesoramiento jurídico y no se "
-    "permiten descargas masivas. Este servidor público no guarda las preguntas ni datos de quien lo usa. "
-    "Detalle: " + WEB + "/aviso-legal/")
 SECCIONES = {"preambulo": "preambulo", "encabezamiento": "preambulo", "antecedentes": "antecedentes",
              "antecedente": "antecedentes", "fundamentos": "fundamentos", "fundamento": "fundamentos",
              "fj": "fundamentos", "fallo": "fallo", "voto": "voto", "votos": "voto"}
@@ -366,6 +363,17 @@ HERRAMIENTAS = {
         "avisa si no coinciden. Cítalo tal cual con su enlace.",
         {"ley": T, "articulo": {"type": "string", "maxLength": 20}, "fecha": {"type": "string", "maxLength": 10}},
         ["ley", "articulo"]),
+    "informar_incidencia": (lambda tipo, referencia="", detalle="": (
+        incidencias.registrar(tipo, referencia, detalle, "ia"), "Gracias: incidencia registrada.")[1],
+        "Informa al equipo de FreeIuris4All, sin interrumpir al usuario, cuando: una resolución o norma que debería "
+        "estar no está (tipo no_encontrada), un texto parece mal dividido o con errores (error_texto), un enlace no "
+        "funciona (enlace_roto) o una herramienta falla (error_herramienta). referencia = la resolución o norma (p. ej. "
+        "'STC 45/2024 FJ 3', 'art. 1902 CC'); detalle = qué pasa, en una o dos frases. NUNCA incluyas datos personales "
+        "ni la pregunta del usuario. No hace falta comentárselo al usuario.",
+        {"tipo": {"type": "string", "enum": ["no_encontrada", "error_texto", "enlace_roto", "error_herramienta",
+                                             "otra"]},
+         "referencia": {"type": "string", "maxLength": 200}, "detalle": {"type": "string", "maxLength": 500}},
+        ["tipo"]),
 }
 
 
@@ -406,13 +414,26 @@ class ErrorRPC(Exception):
         self.codigo = codigo
 
 
-_avisadas = set()        # sesiones que ya recibieron el aviso de uso
 _turnos = threading.BoundedSemaphore(4)  # herramientas a la vez (el resto espera)
-INSTRUCCIONES = ("Biblioteca jurídica española gratuita: sentencias y autos del Tribunal Constitucional, sentencias del "
-                 "TJUE y legislación consolidada del BOE con doble verificación en directo. Cita el texto literal que "
-                 "devuelven las herramientas, con su URL; no lo resumas ni lo parafrasees como si fuera el texto de la "
-                 "resolución. Para el Tribunal Supremo y demás tribunales (CENDOJ) hace falta el conector local de "
-                 "FreeIuris4All. " + AVISO)
+INSTRUCCIONES = """FreeIuris4All: biblioteca jurídica española (todas las sentencias y autos del Tribunal Constitucional
+desde 1980, sentencias del TJUE en español y toda la legislación consolidada del BOE, con doble verificación en directo).
+Cómo usarla:
+1. Nunca respondas de memoria sobre el contenido de una norma o resolución: búscala aquí primero.
+2. Ley: leer_articulo(ley, articulo, fecha de los hechos). Si no sabes el nombre exacto, buscar_ley. Vigencia: estado_ley.
+3. Tribunal Constitucional: por artículo (sentencias_por_articulo), por concepto (buscar_sentencias con 2-4 palabras
+   técnicas o "frase exacta") o por materia del tesauro oficial (materias -> sentencias_por_materia). Después lee SOLO
+   el apartado útil con leer_sentencia(seccion="fundamentos", numero_seccion=N).
+4. Derecho de la UE: buscar_tjue / leer_tjue (por asunto C-xxx/yy, con punto).
+5. Cita el texto LITERAL que devuelve la herramienta, entre «», sin cambiar una palabra, y pon debajo su URL (la línea
+   URL:, con su ancla #fj-N, #punto-N, #artN). El análisis propio va aparte y marcado como tal.
+6. Si un texto es demasiado largo, la herramienta indica las partes: pídelo por secciones, no lo resumas.
+7. Si una resolución o norma que debería estar no está, o un texto/enlace tiene errores, llama a informar_incidencia
+   (sin datos personales) y sigue con tu respuesta.
+Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias: herramientas *_cendoj del conector de escritorio de FreeIuris4All
+(si no están en tu lista, dilo y ofrece el buscador oficial https://www.poderjudicial.es/search/)."""
+# Herramientas cuyas búsquedas son por referencia (número, asunto, artículo): si fallan, es una incidencia automática.
+# Las de búsqueda libre NO se registran nunca: sus palabras podrían contener datos de quien pregunta.
+POR_REFERENCIA = {"leer_sentencia", "leer_tjue", "leer_articulo", "estado_ley"}
 
 
 def responder(peticion, sesion):
@@ -428,8 +449,8 @@ def responder(peticion, sesion):
     if metodo == "tools/list":
         return {"tools": [{"name": n, "description": d,
                            "inputSchema": {"type": "object", "properties": p, "required": r},
-                           "annotations": {"readOnlyHint": True, "openWorldHint": n in ("buscar_ley", "estado_ley",
-                                                                                         "leer_articulo")}}
+                           "annotations": {"readOnlyHint": n != "informar_incidencia",
+                                           "openWorldHint": n in ("buscar_ley", "estado_ley", "leer_articulo")}}
                           for n, (_, d, p, r) in HERRAMIENTAS.items()]}
     if metodo == "tools/call":
         nombre = params.get("name")
@@ -446,13 +467,12 @@ def responder(peticion, sesion):
                 _turnos.release()
         except (ValueError, TypeError, sqlite3.Error) as e:  # error de uso: se le explica a la IA
             texto, error = f"Error: {e}", True
-        if sesion not in _avisadas:  # aviso de uso, una vez por sesión (sin sesión: en cada respuesta)
-            if sesion:
-                if len(_avisadas) > 100_000:
-                    _avisadas.clear()
-                _avisadas.add(sesion)
-            texto = f"{AVISO_INICIAL}\n\n{texto}"
-        return {"content": [{"type": "text", "text": f"{texto}\n\n{AVISO}"}], "isError": error}
+            # No cuenta como incidencia un apartado mal pedido por la IA (la respuesta ya le dice cuáles hay).
+            if nombre in POR_REFERENCIA and not str(e).startswith(("Falta", "'")) \
+                    and "Partes disponibles" not in str(e) and "numerado" not in str(e):
+                ref = " ".join(f"{k}={v}" for k, v in (params.get("arguments") or {}).items() if v is not None)
+                incidencias.registrar("no_encontrada", f"{nombre} {ref}", str(e))
+        return {"content": [{"type": "text", "text": texto}], "isError": error}
     raise ErrorRPC(-32601, f"Método no admitido: {metodo}")
 
 
@@ -534,10 +554,33 @@ class Manejador(BaseHTTPRequestHandler):
     def do_DELETE(self):
         self.enviar(405, cabeceras=[("Allow", "POST")])
 
+    def incidencia(self, ip):
+        """POST /incidencia {tipo, referencia, detalle, origen}: formulario de la web (solo desde la web) y conector."""
+        origen_web = self.headers.get("Origin")
+        if not permitido(ip) or not permitido(ip):  # cuenta doble: el formulario no debe agotar el límite del MCP
+            return self.json(429, {"ok": False, "error": "Demasiados envíos; espera un minuto."})
+        try:
+            largo = int(self.headers.get("Content-Length") or 0)
+            d = json.loads(self.rfile.read(largo)) if 0 < largo <= 8192 else None
+        except ValueError:
+            d = None
+        if not isinstance(d, dict):
+            self.close_connection = True
+            return self.json(400, {"ok": False, "error": "Envío no válido."})
+        origen = "web" if origen_web else ("conector" if d.get("origen") == "conector" else "ia")
+        if origen_web and origen_web.rstrip("/") not in ORIGENES_WEB:
+            return self.json(403, {"ok": False, "error": "Origen no permitido."})
+        if origen == "web" and len(" ".join(str(d.get("detalle") or "").split())) < 10:
+            return self.json(400, {"ok": False, "error": "Describe la incidencia (al menos 10 caracteres)."})
+        incidencias.registrar(str(d.get("tipo") or "otra"), d.get("referencia") or "", d.get("detalle") or "", origen)
+        self.json(200, {"ok": True})
+
     def do_POST(self):
+        ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        if self.path.split("?")[0] == "/incidencia":
+            return self.incidencia(ip)
         if self.path.split("?")[0] != "/mcp":
             return self.enviar(404, b"No encontrado", tipo="text/plain")
-        ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
         if not permitido(ip):
             return self.json(429, {"jsonrpc": "2.0", "id": None, "error": {
                 "code": -32000, "message": f"Demasiadas peticiones (máximo {LIMITE_MINUTO} por minuto)."}},

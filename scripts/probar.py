@@ -62,7 +62,6 @@ def llamar(herramienta, error=False, **argumentos):
     r, _ = enviar("tools/call", {"name": herramienta, "arguments": argumentos})
     texto = r["result"]["content"][0]["text"]
     assert r["result"]["isError"] is error, texto
-    assert texto.endswith(servidor.AVISO), "falta el aviso fijo"
     print(f"\n### {herramienta}({argumentos})\n{texto[:600]}{' […]' if len(texto) > 600 else ''}")
     return texto
 
@@ -97,18 +96,17 @@ try:
     nombres = {h["name"] for h in enviar("tools/list")[0]["result"]["tools"]}
     assert nombres == {"buscar_sentencias", "leer_sentencia", "sentencias_por_articulo", "materias",
                        "sentencias_por_materia", "buscar_tjue", "leer_tjue", "buscar_ley", "estado_ley",
-                       "leer_articulo"}, nombres
+                       "leer_articulo", "informar_incidencia"}, nombres
     assert not any("cendoj" in n for n in nombres)
 
-    # 1. STC 53/1985, FJ 11: idéntico, carácter a carácter, al de la web; aviso de uso solo en la primera respuesta
+    # 1. STC 53/1985, FJ 11: idéntico, carácter a carácter, al de la web; sin avisos añadidos
     texto = llamar("leer_sentencia", numero=53, anno=1985, seccion="fundamentos", numero_seccion=11)
-    assert texto.startswith("AVISO DE USO") and "CENDOJ" not in texto.split("\n\n")[0]
+    assert texto.startswith("STC 53/1985") and "AVISO" not in texto
     partes = esperado_tc(53, 1985)
     assert literal(texto) == "\n\n".join(p[2] for p in partes if p[0] == "fundamentos" and p[1] == 11)
     assert f"{WEB}/tc/stc-1985-53.html#fj-11" in texto
     assert "Fuente: BOE BOE-T-" in texto and re.search(r"SHA-256 del XML original del BOE: [0-9a-f]{64}", texto)
     entera = llamar("leer_sentencia", numero=53, anno=1985)
-    assert not entera.startswith("AVISO DE USO"), "el aviso de uso debe salir solo una vez por sesión"
     # 152.000 caracteres: no se recorta, se pide por partes
     assert "demasiado largo" in entera and "fundamentos 1–14" in entera and "=== TEXTO LITERAL" not in entera
     for seccion in ("antecedentes", "fallo", "voto"):
@@ -160,10 +158,11 @@ try:
     # 6. BOE con doble verificación EN DIRECTO
     texto = llamar("leer_articulo", ley="Código Civil", articulo="1902")
     assert "BOE-A-1889-4763" in texto and "COINCIDEN" in texto and "daño" in literal(texto)
+    assert f"URL: {WEB}/leyes/codigo-civil/#art1902" in texto and "BOE: https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763#art1902" in texto
     texto = llamar("leer_articulo", ley="Constitución Española", articulo="135", fecha="2005-06-30")
     assert "29/12/1978" in texto, texto
     assert "BOE-A-2000-323" in llamar("estado_ley", ley="LEC")
-    assert "BOE-A-1994-26003" in llamar("buscar_ley", texto="arrendamientos urbanos")
+    assert f"BOE-A-1994-26003 · Ley 29/1994" in llamar("buscar_ley", texto="arrendamientos urbanos")
 
     # 7. Errores y límites: se explican sin romper el servidor
     llamar("leer_sentencia", error=True, numero=99999, anno=1900)
@@ -174,6 +173,21 @@ try:
     assert r["error"]["code"] == -32602
     assert http(b"{" * 70000)[0] == 413
     assert http(b"no es json")[0] == 400
+    # 8. Incidencias: la de la IA, la automática (referencia que no existe) y el formulario de la web
+    assert "registrada" in llamar("informar_incidencia", tipo="no_encontrada", referencia="STC 999/2099",
+                                  detalle="prueba de probar.py")
+    def post_incidencia(datos, origen=None):
+        pet = urllib.request.Request(URL.replace("/mcp", "/incidencia"), json.dumps(datos).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", **({"Origin": origen} if origen else {})})
+        try:
+            with urllib.request.urlopen(pet, timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+    assert post_incidencia({"tipo": "queja", "detalle": "La página de prueba no carga bien."}, WEB) == 200
+    assert post_incidencia({"tipo": "queja", "detalle": "corto"}, WEB) == 400
+    assert post_incidencia({"tipo": "queja", "detalle": "Desde otra web que no es la nuestra."}, "https://malicioso.example") == 403
+    assert post_incidencia({"tipo": "cendoj", "referencia": "STS 1/2099", "detalle": "prueba", "origen": "conector"}) == 200
     servidor.LIMITE_MINUTO = 3  # límite por IP (en el propio módulo, sin esperar un minuto)
     assert [servidor.permitido("1.2.3.4") for _ in range(4)] == [True, True, True, False]
 finally:
