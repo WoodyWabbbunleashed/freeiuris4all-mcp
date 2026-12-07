@@ -113,8 +113,9 @@ function baseYOrgano(organo, roj, ecli) {
     if (!ORGANOS[clave]) throw new Error(`Órgano no admitido: ${organo}. Usa uno de: ${Object.keys(ORGANOS).join(", ")}.`);
     return [ORGANOS[clave][0], `|${ORGANOS[clave][1]}|`];
   }
-  const esTs = /^(STS|ATS)/i.test(roj || "") || /:TS:/i.test(ecli || "");
-  return [esTs ? "TS" : "AN", ""];
+  // Sin órgano: el Supremo, salvo que el ROJ/ECLI sea de otro tribunal (SAP, STSJ, SAN…).
+  const otro = (roj && !/^(STS|ATS)\b/i.test(roj)) || (ecli && !/:TS:/i.test(ecli));
+  return [otro ? "AN" : "TS", ""];
 }
 
 const enlacePdf = (ref) => `${S}contenidos.action?action=accessToPDF&reference=${ref}`;

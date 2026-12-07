@@ -198,6 +198,11 @@ ABREVIATURAS = {
     "ley de patentes": "BOE-A-2015-8328", "ley de suelo": "BOE-A-2015-11723", "trlsru": "BOE-A-2015-11723",
     "ley del suelo": "BOE-A-2015-11723", "ley de trafico": "BOE-A-2015-11722", "ley de seguridad vial": "BOE-A-2015-11722",
     "lsv": "BOE-A-2015-11722", "ley de aguas": "BOE-A-2001-14276", "trla": "BOE-A-2001-14276",
+    "ley del mercado de valores": "BOE-A-2023-7053", "ley de los mercados de valores": "BOE-A-2023-7053", "lmv": "BOE-A-2023-7053",
+    "lmvsi": "BOE-A-2023-7053", "ley de marcas": "BOE-A-2001-23093", "lm": "BOE-A-2001-23093",
+    "litpajd": "BOE-A-1993-25359", "itp": "BOE-A-1993-25359", "lisd": "BOE-A-1987-28141", "trlrhl": "BOE-A-2004-4214",
+    "ley de haciendas locales": "BOE-A-2004-4214", "ley de usura": "BOE-A-1908-5579", "ley azcarate": "BOE-A-1908-5579",
+    "lcc": "BOE-A-2011-10970", "ley de credito al consumo": "BOE-A-2011-10970",
 }
 RANGO_NUMERO = re.compile(r"^(ley organica|lo|ley|real decreto legislativo|rdleg|rdl|real decreto ley|real decreto|rd|"
                           r"decreto legislativo|decreto ley|decreto)\s+(\d+)\s*/\s*(\d{4})\b")

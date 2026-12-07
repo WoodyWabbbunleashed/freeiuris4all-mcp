@@ -26,7 +26,64 @@
       "env": {}
     }
   },
-  "tools": [],
+  "tools": [
+    {
+      "name": "buscar_sentencias",
+      "description": "Buscar en el Tribunal Constitucional"
+    },
+    {
+      "name": "leer_sentencia",
+      "description": "Leer una STC o un ATC"
+    },
+    {
+      "name": "sentencias_por_articulo",
+      "description": "Resoluciones del TC que citan un artículo"
+    },
+    {
+      "name": "materias",
+      "description": "Materias del tesauro del TC"
+    },
+    {
+      "name": "sentencias_por_materia",
+      "description": "Resoluciones del TC por materia"
+    },
+    {
+      "name": "buscar_tjue",
+      "description": "Buscar en el TJUE"
+    },
+    {
+      "name": "leer_tjue",
+      "description": "Leer una sentencia del TJUE"
+    },
+    {
+      "name": "buscar_ley",
+      "description": "Buscar una ley en el BOE"
+    },
+    {
+      "name": "estado_ley",
+      "description": "Vigencia de una ley"
+    },
+    {
+      "name": "leer_articulo",
+      "description": "Leer un artículo (doble verificación con el BOE)"
+    },
+    {
+      "name": "informar_incidencia",
+      "description": "Informar de una incidencia"
+    },
+    {
+      "name": "buscar_cendoj",
+      "description": "Busca en directo en el CENDOJ: Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias."
+    },
+    {
+      "name": "leer_cendoj",
+      "description": "Texto literal de una sentencia del CENDOJ (entera o por secciones)."
+    },
+    {
+      "name": "jurisprudencia_sobre_articulo",
+      "description": "Texto vigente de un artículo y resoluciones del CENDOJ que lo citan."
+    }
+  ],
   "keywords": [
     "derecho",
     "jurisprudencia",

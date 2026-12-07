@@ -5,6 +5,7 @@
 // - CENDOJ (Tribunal Supremo, Audiencia Nacional, TSJ, Audiencias Provinciales): se consulta EN DIRECTO desde este
 //   ordenador (cendoj.js), con 5 s entre peticiones, 20 lecturas por sesión y parada ante un captcha.
 // Sin dependencias salvo pdf.js (copiado en server/lib). Variables opcionales: FREEIURIS_MCP (dirección del servidor).
+import "./consola.js";  // primero: protege stdout
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,7 +43,7 @@ const LOCALES = {
       "Nacional, TSJ y Audiencias Provinciales. Devuelve UNA página (10 resultados, del más reciente al más antiguo) con " +
       "ROJ, ECLI, fecha, datos del CENDOJ, su resumen (NO es texto judicial) y el enlace oficial. Para el texto, " +
       "leer_cendoj. texto admite varias palabras (todas deben aparecer) y \"frase exacta\". organo acota el tribunal y " +
-      "la sala (p. ej. 'ts civil'). Fechas AAAA-MM-DD. Cada petición tarda al menos 5 s: no recorras páginas sin motivo.",
+      "la sala (p. ej. 'ts civil'); sin organo, todo el Tribunal Supremo. Fechas AAAA-MM-DD. Cada petición tarda al menos 5 s: no recorras páginas sin motivo.",
     inputSchema: { type: "object", properties: { texto: T(), organo: { type: "string", enum: Object.keys(cendoj.ORGANOS) },
       desde: T(10), hasta: T(10), roj: T(40), ecli: T(60), pagina: { ...E, minimum: 1, maximum: 20, default: 1 } } },
     fn: (a) => cendoj.buscarCendoj(a),

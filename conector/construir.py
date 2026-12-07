@@ -38,7 +38,7 @@ def herramientas_remotas():
     return lista
 
 
-ARCHIVOS = ["manifest.json", "icon.png", "package.json", "README.md", "LICENSE", "server/index.js", "server/cendoj.js",
+ARCHIVOS = ["manifest.json", "icon.png", "package.json", "README.md", "LICENSE", "server/consola.js", "server/index.js", "server/cendoj.js",
             "server/ts.js", "server/pdf.js", "server/herramientas_remotas.json", "server/lib/pdf.mjs",
             "server/lib/pdf.worker.mjs", "server/lib/LICENSE-pdfjs.txt"]
 
@@ -50,7 +50,6 @@ def sha(p):
 def main():
     remotas = herramientas_remotas()
     man = json.loads((AQUI / "manifest.json").read_text(encoding="utf-8"))
-    sys.path.insert(0, str(AQUI))
     locales = [("buscar_cendoj", "Busca en directo en el CENDOJ: Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias."),
                ("leer_cendoj", "Texto literal de una sentencia del CENDOJ (entera o por secciones)."),
                ("jurisprudencia_sobre_articulo", "Texto vigente de un artículo y resoluciones del CENDOJ que lo citan.")]

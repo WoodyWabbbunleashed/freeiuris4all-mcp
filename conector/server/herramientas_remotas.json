@@ -301,7 +301,7 @@
  },
  {
   "name": "leer_articulo",
-  "description": "Texto LITERAL de un artículo de cualquier ley consolidada del BOE, en la versión vigente en una fecha (AAAA-MM-DD; por defecto hoy). DOBLE VERIFICACIÓN: compara la copia de FreeIuris4All con el BOE en directo y avisa si no coinciden. Cítalo tal cual con su enlace.",
+  "description": "Texto LITERAL de un artículo (o de una disposición adicional, transitoria, derogatoria o final: 'disposición transitoria segunda', 'DA 1ª') de cualquier ley consolidada del BOE, en la versión vigente en una fecha (AAAA-MM-DD; por defecto hoy). DOBLE VERIFICACIÓN: compara la copia de FreeIuris4All con el BOE en directo y avisa si no coinciden. Cítalo tal cual con su enlace.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -311,7 +311,7 @@
     },
     "articulo": {
      "type": "string",
-     "maxLength": 20
+     "maxLength": 60
     },
     "fecha": {
      "type": "string",
