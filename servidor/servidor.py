@@ -36,7 +36,7 @@ WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstr
 DATOS = Path(os.environ.get("FREEIURIS_DATOS", Path.home() / "FreeIuris4All-datos" / "mcp_publico.sqlite"))
 LIMITE_MINUTO = int(os.environ.get("LIMITE_MINUTO", "60"))
 # Webs cuyo formulario de incidencias puede enviar a /incidencia (además de la propia FREEIURIS_WEB).
-ORIGENES_WEB = {WEB, "http://localhost:8765"} | set(filter(None, os.environ.get("ORIGENES_WEB", "").split(",")))
+ORIGENES_WEB = {WEB, WEB.replace(".web.app", ".firebaseapp.com"), "http://localhost:8765"} | set(filter(None, os.environ.get("ORIGENES_WEB", "").split(",")))
 MAX_PETICION = 64 * 1024      # bytes de una petición
 MAX_ARGUMENTO = 300           # caracteres de un argumento de texto
 MAX_TEXTO = 120_000           # caracteres de texto literal por respuesta (si no cabe, se pide por secciones)
