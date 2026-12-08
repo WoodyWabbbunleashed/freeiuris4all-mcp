@@ -1,9 +1,9 @@
 # Configurar el asistente de FreeIuris4All (sin programar)
 
-El asistente es el botón de chat que aparece en todas las páginas de la web. Funciona así:
+El asistente, **Capri**, es el botón de chat que aparece en todas las páginas de la web. Funciona así:
 
 ```
-navegador del visitante  →  este servidor (asistente.py)  →  FreeLLMAPI (la IA)
+navegador del visitante  →  este servidor (asistente.py)  →  la IA (hoy Groq)
                                      ↓
                      servidor MCP público (textos literales + enlaces)
 ```
@@ -24,9 +24,9 @@ La web **nunca** ve la clave de la IA: solo la conoce este servidor.
 En `ajustes.ini` cada línea es `nombre = valor`. Lo que empieza por `#` es una explicación. "Sí" se escribe `si`.
 
 ### 1. CEREBRO — quién es
-- `conocimiento.md`: lo que sabe de la propia web (mapa de secciones con enlaces, cómo conectar una IA, cómo descargar, preguntas frecuentes). Escríbelo en español normal; si añades una sección o una descarga a la web, añádela aquí. Lo que no esté, dirá que no lo sabe.
+- `conocimiento.md`: lo que sabe de la propia web (mapa de secciones con enlaces, cómo conectar una IA, cómo descargar, preguntas frecuentes). Escríbelo en español normal; si añades una sección o una descarga a la web, añádela aquí. Lo que no esté, dirá que no lo sabe. Se envía entero en cada pregunta: que no pase de ~5.000 caracteres.
 - `instrucciones.md`: su forma de ser y sus reglas, en español normal. Lo que va entre `<!--` y `-->` son notas tuyas: la IA no lo ve. Las reglas "Nunca inventes…" y "cita el texto LITERAL" protegen la fidelidad de la biblioteca: no las quites.
-- `nombre`, `bienvenida`, `preguntas_sugeridas` (separadas por `|`), `aviso_final` (se añade si una respuesta no dice que no es asesoramiento jurídico).
+- `nombre` (hoy «Capri»), `bienvenida`, `preguntas_sugeridas` (separadas por `|`), `aviso_final` (se añade si una respuesta no dice que no es asesoramiento jurídico).
 
 ### 2. CONOCIMIENTO — qué sabe hacer
 Cada función tiene un interruptor (`si`/`no`) y una instrucción corta (`…_instrucciones`):

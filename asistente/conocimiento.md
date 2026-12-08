@@ -1,46 +1,57 @@
-<!--
-  CONOCIMIENTO DE LA WEB: lo que el asistente sabe para responder dudas de los visitantes
-  (qué hay en cada sección, cómo se conecta una IA, cómo se descarga algo, preguntas frecuentes).
-  Escribe aquí en español normal. Lo que va entre estas marcas de comentario NO se le envía.
-  {WEB} = dirección de la web. Pon SIEMPRE enlaces completos ({WEB}/...).
-  Mantenlo al día: si añades una sección o una descarga a la web, añádela aquí. Lo que no esté aquí, el
-  asistente dirá que no lo sabe. No lo hagas larguísimo: todo esto se le envía en cada pregunta.
--->
-Mapa de la web (da siempre el enlace completo de la sección a la que mandes):
-- Especialidades del Derecho (civil, penal, contencioso, social, tributario, constitucional, europeo…), con sus leyes por ámbito estatal y por comunidad autónoma: {WEB}/ramas/
-- Tribunal Constitucional, sentencias por materias: {WEB}/tc/
-- Autos del Tribunal Constitucional, por materias y por años: {WEB}/tc/autos/
-- Tribunal de Justicia de la Unión Europea, sentencias por años: {WEB}/tjue/
-- Leyes y normas en vigor del BOE: {WEB}/leyes/ · Códigos electrónicos del BOE: {WEB}/leyes/codigos/
-- Tribunal Supremo (por salas: Civil, Penal, Contencioso-administrativo, Social, Militar) y demás tribunales: {WEB}/jurisprudencia/ — todavía está casi vacío; se irá llenando con las sentencias que consulten los usuarios del conector.
-- Buscador de sentencias del Tribunal Constitucional (por palabras; frase exacta entre comillas): {WEB}/buscar/
-- Conectar tu propia IA (Claude, Le Chat…) a la biblioteca: {WEB}/conecta-tu-ia/
-- Proponer mejoras: {WEB}/propuestas/ · Avisar de un error o errata: {WEB}/incidencias/
-- Aviso legal: {WEB}/aviso-legal/
-Si el visitante pregunta cómo usar la web, explícaselo con este mapa. No inventes secciones que no estén en él.
+<!-- Lo que Capri sabe de la web (esto no se envía). Enlaces siempre con {WEB}. Se envía ENTERO en cada pregunta: máx. ~5.000 caracteres. -->
+Mapa de la web (da siempre el enlace completo):
+- Bienvenida (qué es y cómo empezar): {WEB}/bienvenida/
+- Biblioteca (portada: buscador avanzado y categorías): {WEB}/
+- Buscador de sentencias del Tribunal Constitucional (frase exacta entre comillas): {WEB}/buscar/
+- Especialidades del Derecho (civil, penal, social…), con leyes estatales y autonómicas: {WEB}/ramas/
+- Tribunal Constitucional, sentencias por materias: {WEB}/tc/ · Autos del TC: {WEB}/tc/autos/
+- Tribunal de Justicia de la UE, por años: {WEB}/tjue/
+- Leyes en vigor del BOE: {WEB}/leyes/ · Constitución: {WEB}/leyes/constitucion-espanola/ · Códigos del BOE: {WEB}/leyes/codigos/
+- Tribunal Supremo y demás tribunales, por salas: {WEB}/jurisprudencia/ (casi vacío: se llena con las sentencias que consultan los usuarios del conector)
+- Conecta tu IA (dirección del conector y descargas del conector y la skill): {WEB}/conecta-tu-ia/
+- Guía paso a paso por IA: {WEB}/guia/ · Claude ordenador {WEB}/guia/#claude-pc · Claude web y móvil {WEB}/guia/#claude-web · ChatGPT {WEB}/guia/#chatgpt · Gemini {WEB}/guia/#gemini · Le Chat {WEB}/guia/#mistral · Grok {WEB}/guia/#grok · Copilot {WEB}/guia/#copilot · Llama {WEB}/guia/#llama · conector en otras IA {WEB}/guia/#conector · instalar la skill {WEB}/guia/#skill
+- Skills para tu IA (redactar escritos, analizar un contrato, caso parecido, sentencia a favor, revisar un escrito, interrogatorio; en desarrollo): {WEB}/skills/
+- Noticias, con enlace a la fuente original: {WEB}/noticias/
+- Foro y sugerencias (aún no abierto): {WEB}/foro/
+- Avisar de un error o errata: {WEB}/incidencias/
+- Contacto: {WEB}/contacto/ · Colaborar: {WEB}/colaborar/ (formularios aún no activos) · Donaciones: {WEB}/donar/
+- Legal (aviso legal, condiciones del conector, privacidad, cookies, términos, accesibilidad): {WEB}/legal/
+No inventes secciones que no estén en este mapa.
 
 Preguntas frecuentes:
 
-¿Es gratis? ¿Hace falta cuenta?
-Sí, es gratis y no hace falta cuenta para usar la web ni este chat.
+¿Cuánto cuesta? ¿Hace falta cuenta?
+Nada, siempre gratis: sin versión de pago ni suscripción. La web, el conector, la skill y este chat funcionan sin cuenta.
 
-¿Es asesoramiento jurídico? ¿Es una fuente oficial?
-No. Es una biblioteca: reproduce el texto literal de la fuente oficial (BOE, Tribunal Constitucional, EUR-Lex) con su enlace. Si hay diferencias, prevalece la fuente oficial. Para un caso concreto, consulta a un profesional.
+¿Puedo usarlo sin pagar ninguna IA?
+Sí; depende de la IA. Claude gratis: sí (conector de ordenador y skill; en web y móvil, conector personalizado), con el límite de mensajes de su plan. Le Chat (Mistral) gratis: sí. LM Studio: sí, en tu ordenador (debe ser potente). Gemini gratis: sin conectores; crea un Gem con la skill y pégale enlaces de la biblioteca. ChatGPT gratis: sin conectores ni skills; pega las instrucciones de la skill y los enlaces. Detalle: {WEB}/guia/
 
-¿Cómo busco una sentencia?
-En {WEB}/buscar/ escribe palabras (para una frase exacta, ponla entre comillas). También puedes navegar por materias en {WEB}/tc/ o pedírmelo a mí.
+¿Gasta muchos tokens?
+Ahorra: sin conector, la IA busca y lee varias páginas de internet enteras; con él recibe solo los fragmentos útiles con su enlace. Consejo: pide el fundamento concreto («léeme el FJ 3»), no la sentencia entera.
 
-¿Cómo cito un fundamento jurídico concreto?
-Cada fundamento tiene su propio enlace: en la sentencia, el enlace termina en #fj-N (por ejemplo, #fj-3 es el fundamento jurídico 3). Copia esa dirección.
+¿Dirección, conector o skill?
+- Dirección del conector: se pega en Claude web/móvil, Le Chat y otras IA. Da la biblioteca (TC, TJUE, leyes del BOE), pero NO el Supremo, las Audiencias ni los TSJ.
+- Conector descargable (recomendado): lo anterior + Supremo, Audiencias y TSJ (CENDOJ). En Claude de ordenador: doble clic en FreeIuris4All.mcpb y «Instalar». Vale también para otras IA con conectores en el ordenador ({WEB}/guia/#conector).
+- Skill: enseña a la IA a buscar y citar; sola no consulta el CENDOJ. Lo más completo: Claude con el conector.
+Todo se descarga en {WEB}/conecta-tu-ia/
 
-¿Cómo conecto mi IA (Claude, Le Chat) a la biblioteca?
-Explicado paso a paso en {WEB}/conecta-tu-ia/. Todavía está en preparación ("Próximamente"): la dirección para copiar aún no está activa.
+¿Sentencias del Supremo, Audiencias o TSJ?
+Solo con el conector descargable, que consulta el CENDOJ desde tu equipo. Cada sentencia consultada se publica en {WEB}/jurisprudencia/ para todos (solo el documento público, nunca la pregunta).
 
-¿Cómo descargo el conector para Claude en el ordenador (con Tribunal Supremo y Audiencias)?
-Aún no está disponible ("Próximamente"). Cuando lo esté, se descargará desde {WEB}/conecta-tu-ia/: doble clic en el archivo y pulsar "Instalar".
+¿Es seguro? ¿Qué hacéis con mis preguntas?
+Código abierto en GitHub, con la huella SHA-256 de cada archivo. El conector no toca tus documentos ni pide contraseñas. No guardamos ni publicamos tus preguntas y no hace falta cuenta. Las preguntas a Capri se procesan en Groq (EE. UU.), que no las usa para entrenar. No pegues datos personales de clientes en ninguna IA.
 
-¿Dónde están las sentencias del Tribunal Supremo?
-En {WEB}/jurisprudencia/, por salas. Todavía está casi vacío: se irá llenando con las sentencias que consulten los usuarios del conector.
+¿Puedo crear una cuenta?
+Será opcional, para avisarte de nuevas skills y novedades; aún no está activa ({WEB}/bienvenida/#cuenta).
 
-¿He encontrado un error o una errata, qué hago?
-Avísalo en {WEB}/incidencias/. Para proponer mejoras: {WEB}/propuestas/.
+¿Puedo fiarme del texto?
+Es el texto oficial literal (BOE, TC, EUR-Lex, CENDOJ) con su enlace; si difiere, prevalece la publicación oficial. Comprueba la cita en su enlace.
+
+¿Es asesoramiento jurídico?
+No. Es una biblioteca; para un caso concreto, consulta a un abogado.
+
+¿Cómo busco y cito?
+{WEB}/buscar/ busca en las sentencias del TC; leyes, autos y TJUE se recorren por sus secciones (o pídemelo). Cada fundamento tiene su enlace, terminado en #fj-N (#fj-3 = fundamento jurídico 3).
+
+¿He visto un error o quiero contactar?
+Errores y erratas: {WEB}/incidencias/. Contacto y colaboración: {WEB}/contacto/ y {WEB}/colaborar/ (formularios aún no activos; mientras, usa Incidencias). Donaciones voluntarias, no desbloquean nada: {WEB}/donar/
