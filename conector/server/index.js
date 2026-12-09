@@ -7,7 +7,7 @@
 // Sin dependencias salvo pdf.js (copiado en server/lib). Variables opcionales: FREEIURIS_MCP (dirección del servidor).
 import "./consola.js";  // primero: protege stdout
 import { createHash } from "node:crypto";
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cendoj from "./cendoj.js";
@@ -20,7 +20,28 @@ const REMOTAS = JSON.parse(readFileSync(join(AQUI, "herramientas_remotas.json"),
 const VERSIONES = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const log = (...a) => process.stderr.write(`[freeiuris4all] ${a.join(" ")}\n`);
 
-export const INSTRUCCIONES = `FreeIuris4All: biblioteca jurídica española gratuita. Fuentes y orden de prioridad:
+export const INSTRUCCIONES = `FreeIuris4All: buscador EXACTO de leyes y jurisprudencia españolas y europeas (texto literal
+con enlace). Sirve para encontrar y citar la norma o la sentencia real, no para opinar de memoria.
+
+CÓMO BUSCAR (elige la ruta por el tipo de pregunta):
+- «¿Qué dice el art. X de la ley Y?» → leer_articulo (ley: 'Código Civil', 'LEC', 'ET'… o BOE-A-…). Hechos pasados:
+  pon fecha (AAAA-MM-DD) para la versión vigente entonces.
+- «¿Está vigente / se modificó?» → estado_ley. «¿Qué ley regula…?» → propón candidatas, confírmalas con buscar_ley.
+- Tribunal Supremo, Audiencia Nacional, TSJ, Audiencias → buscar_cendoj SIEMPRE con organo ('ts civil', 'ts penal',
+  'ts contencioso', 'ts social'…) y, si se puede, desde (AAAA-MM-DD); elige por la ficha → leer_cendoj solo la
+  sección útil (fundamentos N o fallo). «Jurisprudencia sobre el art. X» → jurisprudencia_sobre_articulo.
+- Tribunal Constitucional: sobre un artículo → sentencias_por_articulo; sobre un concepto → buscar_sentencias o
+  materias → sentencias_por_materia; después leer_sentencia del FJ que te indiquen.
+- Derecho de la UE (consumidores, cláusulas abusivas, datos, igualdad…) → además buscar_tjue → leer_tjue con punto.
+Palabras de búsqueda: 2-4 términos TÉCNICOS del tribunal, no del usuario (todas deben aparecer; muchas = nada).
+«me operaron mal» → 'responsabilidad médica' / '"lex artis"' / '"consentimiento informado"' / '"pérdida de
+oportunidad"'; «me echaron embarazada» → 'despido nulo embarazada'. "Entre comillas" = frase exacta. Se busca la
+palabra tal cual: si no hay resultados, prueba singular/plural o un sinónimo técnico; no repitas la misma búsqueda.
+Para «N sentencias sobre X»: una o dos búsquedas acotadas, elige las N más pertinentes y recientes y lee de cada una
+el FJ que lo trata (no la sentencia entera). Para afirmar «jurisprudencia consolidada», al menos dos leídas.
+Más detalle (leyes y salas por rama, formato de cita, ejemplos): guia_freeiuris4all con tema.
+
+Fuentes y orden de prioridad:
 1. Biblioteca FreeIuris4All (rápida, texto literal verificado y enlace permanente a la web): Tribunal Constitucional
    (todas las sentencias y autos desde 1980), TJUE (sentencias en español) y legislación consolidada del BOE.
 2. BOE en directo: leer_articulo compara la copia de la biblioteca con el BOE y avisa si no coinciden.
@@ -37,7 +58,25 @@ Reglas:
 
 const T = (max = 300) => ({ type: "string", maxLength: max });
 const E = { type: "integer" };
+// La skill va DENTRO del conector (decisión del usuario, 10/12/2026: una sola descarga): carpeta skill/ del .mcpb.
+const GUIA = { metodo: "SKILL.md", herramientas: "referencias/herramientas.md", ramas: "referencias/ramas.md",
+  citas: "referencias/citas.md", ejemplos: "referencias/ejemplos.md", problemas: "referencias/problemas.md" };
 const LOCALES = {
+  guia_freeiuris4all: {
+    title: "Guía de búsqueda (leyes y jurisprudencia)",
+    description: "Guía completa para buscar y citar con exactitud (lo esencial ya está en las instrucciones del " +
+      "conector; úsala para dudas o casos difíciles): devuelve el método de trabajo " +
+      "de FreeIuris4All (qué herramienta usar según la pregunta, en qué orden, cómo citar el texto literal con su " +
+      "enlace y qué hacer si algo falla). tema: metodo (por defecto, el general), herramientas, ramas (leyes, " +
+      "abreviaturas, salas y materias por rama), citas, ejemplos o problemas.",
+    inputSchema: { type: "object", properties: { tema: { type: "string", enum: Object.keys(GUIA), default: "metodo" } } },
+    fn: ({ tema = "metodo" } = {}) => {
+      if (!GUIA[tema]) throw new Error(`tema no válido: ${tema}. Temas: ${Object.keys(GUIA).join(", ")}`);
+      const dentro = join(AQUI, "..", "skill");  // en el .mcpb; al programar, la skill está en mcp/skill/freeiuris4all
+      const dir = existsSync(dentro) ? dentro : join(AQUI, "..", "..", "skill", "freeiuris4all");
+      return readFileSync(join(dir, GUIA[tema]), "utf8").replace(/^---[\s\S]*?\n---\s*/, "");
+    },
+  },
   buscar_cendoj: {
     title: "Buscar en el CENDOJ (TS, AN, TSJ, AP)",
     description: "Busca EN DIRECTO en el buscador oficial del CENDOJ (poderjudicial.es): Tribunal Supremo, Audiencia " +

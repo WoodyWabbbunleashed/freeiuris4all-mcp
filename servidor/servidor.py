@@ -436,6 +436,10 @@ Cómo usarla:
    técnicas o "frase exacta") o por materia del tesauro oficial (materias -> sentencias_por_materia). Después lee SOLO
    el apartado útil con leer_sentencia(seccion="fundamentos", numero_seccion=N).
 4. Derecho de la UE: buscar_tjue / leer_tjue (por asunto C-xxx/yy, con punto).
+Palabras de búsqueda: términos TÉCNICOS del tribunal, no los del usuario (todas deben aparecer en el mismo párrafo;
+muchas = nada). «me operaron mal» -> "lex artis" / "consentimiento informado"; «me echaron embarazada» -> despido nulo
+embarazada. Se busca la palabra tal cual: si no hay resultados, prueba singular/plural o un sinónimo técnico. Para lo
+reciente, anno_desde. Para «N sentencias sobre X», elige las N más pertinentes y lee de cada una el FJ que lo trata.
 5. Cita el texto LITERAL que devuelve la herramienta, entre «», sin cambiar una palabra, y pon debajo su URL (la línea
    URL:, con su ancla #fj-N, #punto-N, #artN). El análisis propio va aparte y marcado como tal.
 6. Si un texto es demasiado largo, la herramienta indica las partes: pídelo por secciones, no lo resumas.

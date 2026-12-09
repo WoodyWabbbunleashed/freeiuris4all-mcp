@@ -50,7 +50,8 @@ def sha(p):
 def main():
     remotas = herramientas_remotas()
     man = json.loads((AQUI / "manifest.json").read_text(encoding="utf-8"))
-    locales = [("buscar_cendoj", "Busca en directo en el CENDOJ: Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias."),
+    locales = [("guia_freeiuris4all", "Guía de búsqueda y cita de leyes y jurisprudencia."),
+               ("buscar_cendoj", "Busca en directo en el CENDOJ: Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias."),
                ("leer_cendoj", "Texto literal de una sentencia del CENDOJ (entera o por secciones)."),
                ("jurisprudencia_sobre_articulo", "Texto vigente de un artículo y resoluciones del CENDOJ que lo citan.")]
     man["tools"] = [{"name": h["name"], "description": h["title"]} for h in remotas] + \
@@ -59,10 +60,12 @@ def main():
     dist = AQUI / "dist"
     dist.mkdir(exist_ok=True)
     mcpb = dist / "FreeIuris4All.mcpb"
+    skill = MCP / "skill" / "freeiuris4all"
     with zipfile.ZipFile(mcpb, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for a in ARCHIVOS:
             z.write(AQUI / a, a)
-    skill = MCP / "skill" / "freeiuris4all"
+        for p in sorted(skill.rglob("*.md")):  # la skill va también dentro del conector (herramienta guia_freeiuris4all)
+            z.write(p, Path("skill") / p.relative_to(skill))
     zskill = dist / "freeiuris4all-skill.zip"
     with zipfile.ZipFile(zskill, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(skill.rglob("*")):

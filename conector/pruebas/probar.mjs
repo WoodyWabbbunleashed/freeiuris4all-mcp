@@ -36,7 +36,9 @@ try {
   assert.match(ini.result.instructions, /CENDOJ/);
   hijo.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
   const nombres = (await pedir("tools/list")).result.tools.map((h) => h.name);
-  assert.equal(nombres.length, 14, nombres.join());
+  assert.equal(nombres.length, 15, nombres.join());
+  assert.match(await llamar("guia_freeiuris4all", {}), /La regla de oro/);
+  assert.match(await llamar("guia_freeiuris4all", { tema: "ramas" }), /Código Civil/);
   for (const n of ["leer_sentencia", "leer_articulo", "informar_incidencia", "buscar_cendoj", "leer_cendoj",
     "jurisprudencia_sobre_articulo"]) assert.ok(nombres.includes(n), n);
 
