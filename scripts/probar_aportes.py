@@ -62,14 +62,14 @@ def sentencia(numero=1234, anno=2025, sala="Civil", extra=""):
             "reference": "11223344", "partes": partes, "sha256": hashlib.sha256(texto.encode()).hexdigest()}
 
 
-def enviar(d, ip, almacen, ia=lambda p, s: None):
+def enviar(d, ip, almacen, ia=lambda p, s, pista: None):
     return aportes.aportar(json.dumps(d).encode(), ip, almacen, ia)
 
 
 fs = FirestoreFalso()
 aportes._vistos.clear()
 
-# 1. Nueva → pendiente_confirmar, clasificada por las leyes citadas (art. 1902 CC → Código Civil)
+# 1. Nueva → pendiente_confirmar; la IA no responde → respaldo por las leyes citadas (art. 1902 CC → Código Civil)
 codigo, r = enviar(sentencia(), "1.1.1.1", fs)
 assert (codigo, r["estado"], r["nueva"]) == (200, "pendiente_confirmar", True), r
 ficha = fs.leer("ts_sentencias", "STS-1234-2025")[0]
@@ -80,6 +80,19 @@ assert "ip" not in json.dumps(ficha).lower().replace("tipo", "")  # sin IP
 texto = fs.leer("ts_textos", "STS-1234-2025")[0]
 assert json.loads(texto["partes"]) == sentencia()["partes"]
 print("1 nueva:", ficha["roj"], "·", ficha["especialidad_nombre"], "·", ficha["materia"])
+
+# 1b. La IA SIEMPRE clasifica y recibe la de las leyes como pista: si coincide → «ia_leyes»; si elige otra, manda la IA
+pistas = []
+sala1 = aportes.sala_de(sentencia()["organo"])
+por_ley = next(e for e in sala1["especialidades"] if e[0] == ficha["especialidad"])
+otra_esp = next(e for e in sala1["especialidades"] if e[0] != ficha["especialidad"])
+c1 = aportes.clasificar(sentencia()["partes"], sentencia()["organo"], ia=lambda p, s, pista: pistas.append(pista) or por_ley)
+c2 = aportes.clasificar(sentencia()["partes"], sentencia()["organo"], ia=lambda p, s, pista: otra_esp)
+assert pistas and pistas[0][0] == sala1["especialidades"].index(por_ley) + 1 and pistas[0][1:] == ("BOE-A-1889-4763", "1902"), pistas
+assert c1["clasificacion"] == aportes.CLASIFICACION["ia_leyes"] and c1["especialidad"] == por_ley[0], c1
+assert c2["clasificacion"] == aportes.CLASIFICACION["ia"] and c2["especialidad"] == otra_esp[0], c2
+assert c2["ley"] == "BOE-A-1889-4763"  # la ley citada se conserva aunque la IA elija otra especialidad
+print("1b IA siempre: con pista de las leyes; coincide → ia_leyes; distinta → manda la IA")
 
 # 2. La misma IP otra vez → no cuenta como confirmación
 codigo, r = enviar(sentencia(), "1.1.1.1", fs)
@@ -130,14 +143,14 @@ pen["partes"] = [p if p[0] != "fundamentos" else [p[0], p[1], "PRIMERO.- Se dese
                  for p in pen["partes"]]
 pen["sha256"] = hashlib.sha256("\n".join(p[2] for p in pen["partes"]).encode()).hexdigest()
 vistas = []
-enviar(pen, "7.7.7.7", fs, ia=lambda p, s: vistas.append(s["id"]) or s["especialidades"][0])
+enviar(pen, "7.7.7.7", fs, ia=lambda p, s, pista: vistas.append((s["id"], pista)) or s["especialidades"][0])
 f = fs.leer("ts_sentencias", "STS-900-2025")[0]
-assert vistas == ["sala-segunda"] and f["clasificacion"] == aportes.CLASIFICACION["ia"], f
+assert vistas == [("sala-segunda", None)] and f["clasificacion"] == aportes.CLASIFICACION["ia"], f
 pen2 = {**pen, "roj": "STS 901/2025", "ecli": "ECLI:ES:TS:2025:901"}
 pen2["partes"] = [[s, n, t.replace("STS 900/2025", "STS 901/2025").replace("2025:900", "2025:901")]
                   for s, n, t in pen["partes"]]
 pen2["sha256"] = hashlib.sha256("\n".join(p[2] for p in pen2["partes"]).encode()).hexdigest()
-enviar(pen2, "7.7.7.7", fs, ia=lambda p, s: None)
+enviar(pen2, "7.7.7.7", fs, ia=lambda p, s, pista: None)
 f = fs.leer("ts_sentencias", "STS-901-2025")[0]
 assert f["especialidad"] == aportes.SIN and f["clasificacion"] == aportes.CLASIFICACION["ninguna"], f
 # La IA real solo acepta un número de la lista
@@ -162,6 +175,7 @@ sala = aportes.datos()["salas"][1]
 for respuesta, esperado in [("3", sala["especialidades"][2]), ("99999", None), ("ninguna", None), ("0", None)]:
     urllib.request.urlopen = lambda *a, **k: Resp(respuesta)
     assert aportes.por_ia(pen["partes"], sala) == esperado, respuesta
+    assert aportes.por_ia(pen["partes"], sala, (2, "BOE-A-1995-25444", "138")) == esperado, respuesta
 urllib.request.urlopen, aportes.IA_CLAVE = urlopen, ""
 print("7 clasificación por IA: solo de la lista cerrada")
 

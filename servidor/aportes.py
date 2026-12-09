@@ -8,15 +8,16 @@ POST /aporte {roj, ecli, fecha, organo, reference, partes: [[sección, número, 
      SHA-256 = la del texto enviado. Si algo falla, se rechaza y no se guarda nada.
   2. Sin repetir (documento = ROJ): misma huella = confirmación (la 2.ª de otro origen → «verificada»); huella distinta
      → «en_revision» (deja de mostrarse hasta que el titular lo revise en la consola de Firebase).
-  3. Clasifica: sala (del órgano), especialidad = Código del BOE de la sala por las leyes citadas (misma lógica que
-     FreeIuris4All/ramas/ramas.py clasificar, datos en ramas_ts.json); si no basta, la IA (Groq) elige SOLO de la
-     lista cerrada de especialidades de la sala y queda marcado «clasificación automática (IA)».
+  3. Clasifica (decisión del usuario, 10/12/2026: la IA SIEMPRE): sala (del órgano); la IA (Groq) elige SOLO de la
+     lista cerrada de especialidades de la sala, con la clasificación por las leyes citadas como pista (misma lógica
+     que FreeIuris4All/ramas/ramas.py clasificar, datos en ramas_ts.json). Si la IA falla o no hay clave, vale la de
+     las leyes. Queda marcado cómo se clasificó.
   4. Guarda en Firestore: ts_sentencias/{STS-N-AAAA} (ficha, para listas) y ts_textos/{STS-N-AAAA} (texto). Nunca IP.
 
 Variables de entorno (Railway → Variables):
   FIREBASE_SERVICE_ACCOUNT  JSON de la cuenta de servicio de Firebase (Configuración → Cuentas de servicio →
                             Generar nueva clave privada). Sin ella, /aporte responde «aún no está en funcionamiento».
-  FREELLMAPI_KEY, FREELLMAPI_URL, FREELLMAPI_MODELO  opcionales: IA para lo que las leyes citadas no clasifican.
+  FREELLMAPI_KEY, FREELLMAPI_URL, FREELLMAPI_MODELO  la IA que clasifica (sin clave: solo por las leyes citadas).
 Sin dependencias: la firma RS256 del acceso a Google se hace con la biblioteca estándar (ver firmar_rs256).
 """
 import base64
@@ -41,6 +42,7 @@ VISIBLES = ("pendiente_confirmar", "verificada")
 SECCIONES = {"ficha", "preambulo", "antecedentes", "fundamentos", "fallo", "voto"}
 SIN = "sin-especialidad"
 CLASIFICACION = {"leyes": "automática por las leyes citadas", "ia": "clasificación automática (IA)",
+                 "ia_leyes": "clasificación automática (IA, coincide con las leyes citadas)",
                  "ninguna": "sin clasificar"}
 
 _cuenta = os.environ.get("FIREBASE_SERVICE_ACCOUNT", "").strip()
@@ -188,8 +190,9 @@ def por_leyes(partes):
             "articulo": arts.most_common(1)[0][0] if arts else None}
 
 
-def por_ia(partes, sala):
-    """La IA elige UNA especialidad de la lista cerrada de la sala (número), o None. Solo recibe texto público."""
+def por_ia(partes, sala, pista=None):
+    """La IA elige UNA especialidad de la lista cerrada de la sala (número), o None. Solo recibe texto público.
+    pista = (número en la lista, ley, artículo) de la clasificación por leyes, o None."""
     if not IA_CLAVE:
         return None
     lista = sala["especialidades"]
@@ -197,7 +200,10 @@ def por_ia(partes, sala):
     opciones = "\n".join(f"{n}. {nombre}" for n, (_, nombre, _) in enumerate(lista, 1))
     pregunta = (f"Sentencia del Tribunal Supremo, {sala['nombre']}. Elige la especialidad que mejor la describe de "
                 f"esta lista cerrada y responde SOLO con su número (0 si ninguna encaja):\n{opciones}\n\n"
-                f"Fundamentos de la sentencia (extracto):\n{fund[:6000]}")
+                + (f"Pista (no obligatoria): por las leyes que más cita ({pista[1]}"
+                   + (f", art. {pista[2]}" if pista[2] else "") + f"), un programa propone la {pista[0]}. "
+                   "Úsala solo si el asunto de los fundamentos lo confirma.\n\n" if pista else "")
+                + f"Fundamentos de la sentencia (extracto):\n{fund[:6000]}")
     cuerpo = {"model": IA_MODELO, "temperature": 0, "max_tokens": 400,
               "messages": [{"role": "user", "content": pregunta}]}
     pet = urllib.request.Request(IA_URL + "/chat/completions", json.dumps(cuerpo).encode(), {
@@ -228,13 +234,15 @@ def clasificar(partes, organo, ia=por_ia):
         leyes = None
     if leyes:
         salida.update(materia=leyes["materia"], ley=leyes["ley"], articulo=leyes["articulo"])
-    if leyes and leyes["codigo"] in nombres:
-        c = leyes["codigo"]
-        salida.update(especialidad=c, especialidad_nombre=nombres[c][0], rama=nombres[c][1],
-                      clasificacion=CLASIFICACION["leyes"])
-    elif (elegida := ia(partes, sala)):
+    por_ley = leyes["codigo"] if leyes and leyes["codigo"] in nombres else None
+    codigos = [c for c, _, _ in sala["especialidades"]]
+    pista = (codigos.index(por_ley) + 1, leyes["ley"], leyes["articulo"]) if por_ley else None
+    if (elegida := ia(partes, sala, pista)):
         salida.update(especialidad=elegida[0], especialidad_nombre=elegida[1], rama=elegida[2],
-                      clasificacion=CLASIFICACION["ia"])
+                      clasificacion=CLASIFICACION["ia_leyes" if elegida[0] == por_ley else "ia"])
+    elif por_ley:  # respaldo: la IA falló, no hay clave o no eligió ninguna
+        salida.update(especialidad=por_ley, especialidad_nombre=nombres[por_ley][0], rama=nombres[por_ley][1],
+                      clasificacion=CLASIFICACION["leyes"])
     return salida
 
 
