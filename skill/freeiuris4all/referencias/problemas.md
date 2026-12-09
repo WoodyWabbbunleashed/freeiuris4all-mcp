@@ -46,9 +46,9 @@ enteras sin `#fj-N`. Cita la sentencia con el enlace general.
 |---|---|
 | Aviso de **control de descargas / captcha** | Para. No reintentes. Da al usuario los `URL:` que ya tengas para abrirlos en su navegador. Sigue con TC, TJUE y BOE. |
 | `Tope de 20 sentencias leídas por sesión alcanzado` | No leas más sentencias nuevas; usa las ya leídas (sus secciones siguen disponibles) y da enlaces del resto. |
-| `0 resultado(s)` / ninguno |
+| `0 resultado(s)` / ninguno | Quita comillas o palabras; revisa `organo` y fechas; busca el concepto con otras palabras del tribunal. |
 | `No se pudo conectar con el CENDOJ` | Sin internet o el CENDOJ caído: dilo y sigue con lo demás. |
-| `Órgano no admitido` | Usa uno de la lista que da el propio mensaje. | Quita comillas o palabras; revisa `organo` y fechas; busca el concepto con otras palabras del tribunal. |
+| `Órgano no admitido` | Usa uno de la lista que da el propio mensaje. |
 | Demasiados resultados | Añade `organo`, `desde`, una palabra técnica más, o la frase exacta. |
 | Texto con palabras pegadas o columnas mezcladas | Viene del PDF. Cita con prudencia, enlaza el `PDF oficial:`, y `informar_incidencia(tipo="error_texto", referencia="STS …", detalle=…)`. |
 | `El CENDOJ no tiene ninguna resolución con ROJ …` | Comprueba el formato (`STS 3698/2026`, `SAP M 1234/2024`) o usa el ECLI. |
@@ -61,6 +61,7 @@ vez. Si sigue, díselo al usuario y ofrécele la web: https://freeiurisesp-3fec0
 
 ## Sin herramientas
 
-Si la lista de herramientas no tiene ninguna de FreeIuris4All, no hagas como si las tuvieras. Explica cómo
-conectarlas (https://freeiurisesp-3fec0.web.app/conecta-tu-ia/) y, si respondes, deja claro qué parte es de memoria y
-que no está verificada.
+Si la lista de herramientas no tiene ninguna de FreeIuris4All, no hagas como si las tuvieras. Sigue la sección
+«Si no tienes las herramientas» de `SKILL.md`: pasos exactos según la app (escritorio `.mcpb`, o conector
+personalizado `https://freeiuris4all-mcp-production.up.railway.app/mcp` en claude.ai), activarlo en «+» → «Conectores»,
+y como respaldo solo lo que leas de verdad en las páginas públicas, marcado como no comprobado con el conector.

@@ -60,6 +60,8 @@ try {
     t = await llamar("leer_cendoj", { roj, seccion: "fallo" });  // ya leída: no hace otra petición
     assert.match(t, /Lecturas en esta sesión: 1 de 20/);
     await llamar("leer_cendoj", { roj, seccion: "fundamentos", numero_seccion: 999 }, true);
+    // la aportación sale sin esperar: dar tiempo a que llegue al servidor antes de cerrar el conector
+    if (process.env.FREEIURIS_APORTAR !== "0") await new Promise((r) => setTimeout(r, 45_000));
   }
   console.log("\nPRUEBA SUPERADA");
 } finally {

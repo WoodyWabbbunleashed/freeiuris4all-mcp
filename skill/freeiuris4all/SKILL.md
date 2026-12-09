@@ -31,11 +31,51 @@ Mira la lista de herramientas disponibles. Hay dos situaciones:
 |---|---|---|
 | `buscar_cendoj`, `leer_cendoj`, `jurisprudencia_sobre_articulo` | **Conector de escritorio** (archivo `.mcpb`) | Las 14 herramientas: biblioteca + BOE + CENDOJ en directo |
 | Solo las 11 de la biblioteca (`leer_sentencia`, `leer_articulo`…) | **Conector web** (dirección pegada en Claude, Le Chat…) | Biblioteca + BOE. **Sin** Tribunal Supremo ni demás tribunales |
-| Ninguna de ellas | Sin conector | Explica al usuario cómo conectarlo: https://freeiurisesp-3fec0.web.app/conecta-tu-ia/ y, mientras, no cites de memoria |
+| Ninguna de ellas | Sin conector | Sigue «Si no tienes las herramientas», justo debajo |
 
-Si piden Supremo/Audiencias y no tienes las herramientas `*_cendoj`, dilo claramente, ofrece el buscador oficial
-(https://www.poderjudicial.es/search/) y la descarga del conector de escritorio (página «Conecta tu IA»). No inventes
-sentencias del Supremo para rellenar.
+Los nombres pueden llevar prefijo (`freeiuris4all:leer_sentencia`, `FreeIuris4All - leer_sentencia`…): cuentan igual.
+
+Si piden Supremo/Audiencias y no tienes las herramientas `*_cendoj`, dilo claramente y aplica el punto 2 (escritorio)
+y el 3 de la sección siguiente. No inventes sentencias del Supremo para rellenar.
+
+### Si no tienes las herramientas
+
+«No tengo acceso» no basta: el usuario debe saber **exactamente qué pulsar** y recibir lo que sí se pueda verificar.
+
+1. **Comprueba** la lista de herramientas (también con prefijo). Si están, úsalas y olvida esta sección.
+2. **Da los pasos, cortos, según dónde esté** (si no lo sabes, da los dos primeros):
+   - **Claude de escritorio (Windows o Mac)**, la única vía con **Tribunal Supremo, Audiencia Nacional, TSJ y
+     Audiencias**: descargar `FreeIuris4All.mcpb` en https://freeiurisesp-3fec0.web.app/conecta-tu-ia/ y hacer doble clic
+     (o Configuración → Aplicación de escritorio → «Administrar» junto a Extensiones → Configuración avanzada →
+     «Instalar extensión…»). Después, cerrar Claude del todo y abrirlo.
+   - **claude.ai en la web o el móvil** (biblioteca TC, TJUE y BOE; sin Supremo): Personalizar → Conectores → «+ Añadir»
+     → «Añadir conector personalizado» → pegar `https://freeiuris4all-mcp-production.up.railway.app/mcp` → «Continuar»
+     → sin inicio de sesión → «Añadir». El plan gratuito admite **un** conector personalizado.
+   - **En ambos, activarlo en el chat**: botón «+» bajo el cuadro de texto → «Conectores» → interruptor de
+     FreeIuris4All encendido. Luego repetir la pregunta en un chat nuevo.
+   - **Si ya lo tenía y no aparece**: ese interruptor apagado es la causa más común; si está encendido, cerrar Claude
+     del todo y abrirlo; en escritorio, mirar Configuración → Aplicación de escritorio → Extensiones por si da error.
+   - Otras IA: https://freeiurisesp-3fec0.web.app/guia/
+3. **Mientras, respaldo sin inventar** (solo si tienes búsqueda o lectura web):
+   - Lee las páginas públicas de FreeIuris4All, que tienen el mismo texto literal: STC
+     `https://freeiurisesp-3fec0.web.app/tc/stc-AAAA-N.html`, autos `…/tc/atc-AAAA-N.html` (anclas `#fj-N`, `#fallo`),
+     TJUE `…/tjue/`, leyes `…/leyes/`. Tu memoria puede proponer **qué** página abrir; lo que cites sale **solo** de la
+     página leída. Si la página no dice lo que recordabas, descártalo.
+   - Supremo y demás: cita solo resoluciones cuya página oficial (poderjudicial.es) hayas abierto y leído en esta
+     conversación. Si no puedes leerla, no la cites: da el buscador oficial https://www.poderjudicial.es/search/ con lo
+     que hay que escribir y marcar (palabras técnicas entre comillas, tribunal, fechas).
+   - Marca esas citas: «leído en la web pública, no comprobado con el conector».
+4. **No ofrezcas un «marco doctrinal general» ni explicaciones de doctrina sin fuentes como sustituto.** Si el usuario
+   lo pide expresamente, avisa de que es de memoria y no está verificado, y no atribuyas nada a ningún tribunal.
+
+Ejemplo de respuesta (sin herramientas, piden 5 sentencias del Supremo):
+> No tengo el conector de FreeIuris4All en este chat, y sin él no te cito sentencias para no inventarlas. Para el
+> Supremo necesitas Claude de escritorio: descarga FreeIuris4All.mcpb en https://freeiurisesp-3fec0.web.app/conecta-tu-ia/,
+> haz doble clic, reinicia Claude y en el chat pulsa «+» → «Conectores» y enciende FreeIuris4All. Si ya lo tienes,
+> comprueba ese interruptor. Mientras, puedes buscarlas tú en https://www.poderjudicial.es/search/ con
+> «responsabilidad médica» y «lex artis», Tribunal Supremo, Sala de lo Civil (o de lo Contencioso si fue la sanidad
+> pública).
+(Y si tienes lectura web, añade las que hayas leído de verdad, con su enlace y la marca del punto 3.)
 
 Catálogo resumido (detalle, parámetros y formatos de salida en `referencias/herramientas.md`):
 

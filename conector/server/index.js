@@ -7,7 +7,7 @@
 // Sin dependencias salvo pdf.js (copiado en server/lib). Variables opcionales: FREEIURIS_MCP (dirección del servidor).
 import "./consola.js";  // primero: protege stdout
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cendoj from "./cendoj.js";
@@ -178,7 +178,10 @@ async function procesar(linea) {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// realpath: si la carpeta de la extensión pasa por un enlace/junction o una ruta virtualizada, argv[1] no coincide
+// con import.meta.url (ya resuelto) y el conector se cerraba sin decir nada: «no aparece ninguna herramienta».
+const ES_PRINCIPAL = (() => { try { return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } })();
+if (ES_PRINCIPAL) {
   let resto = "";
   process.stdin.setEncoding("utf8");
   process.stdin.on("data", (trozo) => {
