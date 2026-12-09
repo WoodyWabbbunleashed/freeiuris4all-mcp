@@ -209,7 +209,7 @@ def por_ia(partes, sala, pista=None):
                    + (f", art. {pista[2]}" if pista[2] else "") + f"), un programa propone la {pista[0]}. "
                    "Úsala solo si el asunto de los fundamentos lo confirma.\n\n" if pista else "")
                 + f"Fundamentos de la sentencia (extracto):\n{fund[:6000]}")
-    cuerpo = {"model": IA_MODELO, "temperature": 0, "max_tokens": 400,
+    cuerpo = {"model": IA_MODELO, "temperature": 0, "max_tokens": 2000, "reasoning_effort": "low",  # gpt-oss razona antes: con 400 a veces no llegaba a dar el número
               "messages": [{"role": "user", "content": pregunta}]}
     pet = urllib.request.Request(IA_URL + "/chat/completions", json.dumps(cuerpo).encode(), {
         "Content-Type": "application/json", "Authorization": f"Bearer {IA_CLAVE}",
@@ -221,6 +221,8 @@ def por_ia(partes, sala, pista=None):
         print(f"APORTE: la IA no clasificó ({type(e).__name__} {getattr(e, 'code', '')})", file=sys.stderr, flush=True)
         return None
     m = re.search(r"\d+", texto)
+    if not m:
+        print(f"APORTE: la IA no dio número ({texto[:80]!r})", file=sys.stderr, flush=True)
     n = int(m[0]) if m else 0
     return lista[n - 1] if 0 < n <= len(lista) else None
 
