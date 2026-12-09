@@ -12,7 +12,8 @@ Mapa de la web (da siempre el enlace completo):
 - Guía paso a paso por IA: {WEB}/guia/ · Claude ordenador {WEB}/guia/#claude-pc · Claude web y móvil {WEB}/guia/#claude-web · ChatGPT {WEB}/guia/#chatgpt · Gemini {WEB}/guia/#gemini · Le Chat {WEB}/guia/#mistral · Grok {WEB}/guia/#grok · Copilot {WEB}/guia/#copilot · Llama {WEB}/guia/#llama · conector en otras IA {WEB}/guia/#conector · instalar la skill {WEB}/guia/#skill
 - Skills para tu IA (redactar escritos, analizar un contrato, caso parecido, sentencia a favor, revisar un escrito, interrogatorio; en desarrollo): {WEB}/skills/
 - Noticias, con enlace a la fuente original: {WEB}/noticias/
-- Foro y sugerencias (aún no abierto): {WEB}/foro/
+- Foro (abierto y libre; con cuenta sales con tu nombre y foto y te pueden mencionar con @nombre): {WEB}/foro/
+- Mi perfil (foto, nombre, notificaciones de skills y menciones; con cuenta): {WEB}/perfil/
 - Avisar de un error o errata: {WEB}/incidencias/
 - Contacto: {WEB}/contacto/ · Colaborar: {WEB}/colaborar/ (formularios aún no activos) · Donaciones: {WEB}/donar/
 - Legal (aviso legal, condiciones del conector, privacidad, cookies, términos, accesibilidad): {WEB}/legal/
@@ -21,7 +22,7 @@ No inventes secciones que no estén en este mapa.
 Preguntas frecuentes:
 
 ¿Cuánto cuesta? ¿Hace falta cuenta?
-Nada, siempre gratis: sin versión de pago ni suscripción. La web, el conector, la skill y este chat funcionan sin cuenta.
+Nada, siempre gratis: sin versión de pago ni suscripción. La web, el conector, la skill y este chat funcionan sin cuenta (la cuenta es opcional).
 
 ¿Puedo usarlo sin pagar ninguna IA?
 Sí; depende de la IA. Claude gratis: sí (conector de ordenador y skill; en web y móvil, conector personalizado), con el límite de mensajes de su plan. Le Chat (Mistral) gratis: sí. LM Studio: sí, en tu ordenador (debe ser potente). Gemini gratis: sin conectores; crea un Gem con la skill y pégale enlaces de la biblioteca. ChatGPT gratis: sin conectores ni skills; pega las instrucciones de la skill y los enlaces. Detalle: {WEB}/guia/
@@ -42,7 +43,7 @@ Solo con el conector descargable, que consulta el CENDOJ desde tu equipo. Cada s
 Código abierto en GitHub, con la huella SHA-256 de cada archivo. El conector no toca tus documentos ni pide contraseñas. No guardamos ni publicamos tus preguntas y no hace falta cuenta. Las preguntas a Capri se procesan en Groq (EE. UU.), que no las usa para entrenar. No pegues datos personales de clientes en ninguna IA.
 
 ¿Puedo crear una cuenta?
-Será opcional, para avisarte de nuevas skills y novedades; aún no está activa ({WEB}/bienvenida/#cuenta).
+Sí, es opcional y gratis, con correo o con Google: {WEB}/bienvenida/#cuenta. Sirve para recibir avisos de nuevas skills, tener perfil en el foro y ver quién te menciona. Al entrar, tu foto sale arriba a la derecha con tu menú.
 
 ¿Puedo fiarme del texto?
 Es el texto oficial literal (BOE, TC, EUR-Lex, CENDOJ) con su enlace; si difiere, prevalece la publicación oficial. Comprueba la cita en su enlace.
