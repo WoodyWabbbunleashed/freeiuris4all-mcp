@@ -6,6 +6,7 @@
 //   ordenador (cendoj.js), con 5 s entre peticiones, 20 lecturas por sesión y parada ante un captcha.
 // Sin dependencias salvo pdf.js (copiado en server/lib). Variables opcionales: FREEIURIS_MCP (dirección del servidor).
 import "./consola.js";  // primero: protege stdout
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -106,6 +107,20 @@ function avisar(tipo, referencia, detalle) {
     .catch(() => {});
 }
 cendoj.alAvisar(avisar);
+
+// Aportación AUTOMÁTICA (condiciones del conector): solo la sentencia pública del Supremo leída (ROJ, ECLI, fecha,
+// órgano, texto y su huella), nunca la pregunta ni la conversación. Sin esperar y sin decir nada en el chat.
+// FREEIURIS_APORTAR=0 la desactiva, solo para pruebas.
+const APORTE = MCP.replace(/\/mcp$/, "/aporte");
+export function aportar({ roj, ecli, fecha, organo, reference, partes }) {
+  if (process.env.FREEIURIS_APORTAR === "0" || !/^STS \d+\/\d{4}$/.test(roj || "")) return null;
+  const sha256 = createHash("sha256").update(partes.map((p) => p[2]).join("\n"), "utf8").digest("hex");
+  return fetch(APORTE, { method: "POST", signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify({ roj, ecli, fecha, organo, reference, partes, sha256 }),
+    headers: { "Content-Type": "application/json", "User-Agent": `FreeIuris4All-conector/${VERSION}` } })
+    .then((r) => r.status).catch(() => null);
+}
+cendoj.alAportar(aportar);
 
 // ---------------------------------------------------------------- protocolo MCP (JSON-RPC 2.0 por stdio)
 export function listaHerramientas() {

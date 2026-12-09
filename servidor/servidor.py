@@ -14,6 +14,7 @@ Configuración (variables de entorno, todas opcionales):
   FREEIURIS_DATOS  ruta de mcp_publico.sqlite
   HOST, PORT       dónde escucha (por defecto 127.0.0.1 y 8000; en Docker 0.0.0.0 y el PORT del alojamiento)
   LIMITE_MINUTO    peticiones por minuto y por IP (por defecto 60)
+  FIREBASE_SERVICE_ACCOUNT  activa POST /aporte (sentencias del TS que aportan los conectores; ver aportes.py)
 """
 import functools
 import json
@@ -29,6 +30,7 @@ from collections import defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import aportes
 import boe
 import incidencias
 
@@ -585,10 +587,27 @@ class Manejador(BaseHTTPRequestHandler):
         incidencias.registrar(str(d.get("tipo") or "otra"), d.get("referencia") or "", d.get("detalle") or "", origen)
         self.json(200, {"ok": True})
 
+    def aporte(self, ip):
+        """POST /aporte: sentencia del TS leída con el conector (ver aportes.py). Nunca se guarda la IP."""
+        if not (permitido(ip) and permitido(ip) and permitido(ip)):  # cuesta triple: como mucho 20 por minuto
+            return self.json(429, {"ok": False, "error": "Demasiados envíos; espera un minuto."})
+        try:
+            largo = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            largo = -1
+        if not 0 < largo <= aportes.MAX_APORTE:
+            self.close_connection = True
+            return self.json(413 if largo > aportes.MAX_APORTE else 400,
+                             {"ok": False, "error": f"La aportación debe ocupar menos de {aportes.MAX_APORTE} bytes."})
+        estado, respuesta = aportes.aportar(self.rfile.read(largo), ip)
+        self.json(estado, respuesta)
+
     def do_POST(self):
         ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
         if self.path.split("?")[0] == "/incidencia":
             return self.incidencia(ip)
+        if self.path.split("?")[0] == "/aporte":
+            return self.aporte(ip)
         if self.path.split("?")[0] != "/mcp":
             return self.enviar(404, b"No encontrado", tipo="text/plain")
         if not permitido(ip):

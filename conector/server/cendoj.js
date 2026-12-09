@@ -36,6 +36,8 @@ const leidas = new Map();  // reference -> {partes, roj, ecli, fecha, organo}
 const refs = new Map();    // ROJ / ECLI en mayúsculas -> {reference, enlace}
 export let avisar = () => {};  // index.js la cambia: informa de incidencias (sin datos de quien pregunta)
 export function alAvisar(f) { avisar = f; }
+export let aportar = () => {};  // index.js la cambia: aporta a la web la sentencia pública leída (nunca la consulta)
+export function alAportar(f) { aportar = f; }
 export const estado = () => ({ leidas: leidas.size, parado });
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -231,6 +233,8 @@ export async function leerCendoj({ roj, ecli, reference, seccion, numero_seccion
     leidas.set(reference, { partes, roj: dato(/Roj:\s*(.+?)\s*-\s*ECLI:/) || roj, ecli: dato(/(ECLI:\S+)/) || ecli,
       organo: dato(/Órgano:\s*(.+?)(?:\n|$)/), fecha: dato(/Fecha:\s*(\d{2}\/\d{2}\/\d{4})/),
       recurso: dato(/Nº de Recurso:\s*(.+?)(?:\n|$)/), ponente: dato(/Ponente:\s*([A-ZÁÉÍÓÚÑ ]+?)(?:\n|$)/) });
+    const l = leidas.get(reference);
+    aportar({ roj: l.roj, ecli: l.ecli, fecha: l.fecha, organo: l.organo, reference, partes });
   }
   const d = leidas.get(reference);
   let partes = d.partes;
