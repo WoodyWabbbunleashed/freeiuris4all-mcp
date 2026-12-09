@@ -200,6 +200,11 @@ def por_ia(partes, sala, pista=None):
     opciones = "\n".join(f"{n}. {nombre}" for n, (_, nombre, _) in enumerate(lista, 1))
     pregunta = (f"Sentencia del Tribunal Supremo, {sala['nombre']}. Elige la especialidad que mejor la describe de "
                 f"esta lista cerrada y responde SOLO con su número (0 si ninguna encaja):\n{opciones}\n\n"
+                # sin esto la IA elegía «Recursos extraordinarios» casi siempre: toda sentencia del TS resuelve un recurso
+                "Clasifica por el ASUNTO DE FONDO que se discute (contrato, responsabilidad, familia, sociedades…), no "
+                "por la vía procesal: casi todas las sentencias del Supremo resuelven un recurso de casación o por "
+                "infracción procesal, y eso no las hace procesales. Elige una especialidad procesal o de recursos solo "
+                "si lo que se discute en el fondo es una cuestión procesal.\n\n"
                 + (f"Pista (no obligatoria): por las leyes que más cita ({pista[1]}"
                    + (f", art. {pista[2]}" if pista[2] else "") + f"), un programa propone la {pista[0]}. "
                    "Úsala solo si el asunto de los fundamentos lo confirma.\n\n" if pista else "")
