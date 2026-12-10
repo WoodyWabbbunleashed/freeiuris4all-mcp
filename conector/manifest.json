@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "freeiuris4all",
   "display_name": "FreeIuris4All",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Biblioteca jurídica española gratuita: Tribunal Constitucional, TJUE, legislación del BOE con doble verificación y jurisprudencia del Tribunal Supremo y demás tribunales (CENDOJ). Texto literal con enlace.",
   "long_description": "Conecta tu IA a FreeIuris4All para que responda con el texto literal de la ley y de las sentencias, con su enlace permanente, en vez de inventar. Incluye todas las sentencias y autos del Tribunal Constitucional, las sentencias del Tribunal de Justicia de la UE en español, toda la legislación consolidada del BOE (comparada en directo con el BOE) y la consulta en directo del CENDOJ: Tribunal Supremo, Audiencia Nacional, Tribunales Superiores de Justicia y Audiencias Provinciales.",
   "author": {

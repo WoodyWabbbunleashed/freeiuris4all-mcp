@@ -2,7 +2,11 @@
 // pdf.js da líneas visuales; un párrafo termina cuando la línea siguiente está más separada de lo normal, empieza más
 // a la derecha (sangría) o la línea actual acaba bastante antes del margen derecho (texto justificado).
 // Fidelidad: los caracteres de los párrafos son exactamente los del PDF, en el mismo orden (assert en parrafos()).
+import * as pdfjsWorker from "./lib/pdf.worker.mjs";
 import { getDocument } from "./lib/pdf.mjs";
+// Dentro de Claude Desktop el conector corre en el Node de Electron (process.type "utility"): pdf.js cree estar en un
+// navegador y exige workerSrc («No GlobalWorkerOptions.workerSrc specified»). Con el worker en el hilo principal no lo busca.
+globalThis.pdfjsWorker = pdfjsWorker;
 
 const LIGADURAS = { "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl" };  // mismo texto, otro dibujo
 const sinLigaduras = (t) => t.replace(/[ﬀ-ﬄ]/g, (c) => LIGADURAS[c]);

@@ -150,7 +150,7 @@ async function buscar({ texto = "", organo, desde, hasta, roj, ecli, pagina = 1 
     FECHARESOLUCIONDESDE: fecha(desde), FECHARESOLUCIONHASTA: fecha(hasta) };
   if (codigos) datos.TIPOORGANOPUB = codigos;
   if (roj) datos.ROJ = roj.trim();
-  if (ecli) datos.ECLI = ecli.trim();
+  if (ecli) datos.ECLI = /^ECLI:/i.test(ecli.trim()) ? ecli.trim() : "ECLI:" + ecli.trim();
   const html = (await pedir(S + "search.action", datos)).toString("utf8");
   const fichas = resultados(html);
   for (const f of fichas) for (const k of [f.roj, f.ecli]) if (k) refs.set(k.toUpperCase(), f);
@@ -199,6 +199,7 @@ function indice(partes) {
 
 export async function leerCendoj({ roj, ecli, reference, seccion, numero_seccion }) {
   if (!(roj || ecli || reference)) throw new Error("Indica el ROJ, el ECLI o la reference del CENDOJ.");
+  if (ecli && !/^ECLI:/i.test(ecli.trim())) ecli = "ECLI:" + ecli.trim();  // las IA a veces lo mandan sin «ECLI:»
   let enlace = null;
   if (!reference) {
     const clave = (roj || ecli).trim().toUpperCase();
