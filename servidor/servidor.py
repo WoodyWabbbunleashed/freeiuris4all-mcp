@@ -32,6 +32,7 @@ from pathlib import Path
 
 import aportes
 import boe
+import cendoj_remoto
 import incidencias
 
 WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstrip("/")
@@ -388,6 +389,49 @@ HERRAMIENTAS = {
         ["tipo"]),
 }
 
+ORGANOS = ["ts", "ts civil", "ts penal", "ts contencioso", "ts social", "ts militar", "an", "an penal", "an apelacion",
+           "an contencioso", "an social", "tsj", "tsj civil y penal", "tsj contencioso", "tsj social", "ap"]  # = cendoj.js
+ORGANO = {"type": "string", "enum": ORGANOS}
+PAGINA = {**E, "default": 1, "maximum": 20}
+
+
+def _jurisprudencia_sobre_articulo(ley, articulo, organo=None, pagina=1):
+    salida = cendoj_remoto.llamar("jurisprudencia_sobre_articulo", ley=ley, articulo=articulo, organo=organo, pagina=pagina)
+    try:
+        return f"Texto vigente del artículo (biblioteca FreeIuris4All + BOE):\n{boe.leer_articulo(ley, articulo)}\n\n{salida}"
+    except ValueError:  # el artículo es un añadido: si falla, solo la jurisprudencia
+        return salida
+
+
+CENDOJ = {
+    "buscar_cendoj": (lambda **a: cendoj_remoto.llamar("buscar_cendoj", **a),
+        "Busca EN DIRECTO en el buscador oficial del CENDOJ (poderjudicial.es): Tribunal Supremo, Audiencia Nacional, "
+        "TSJ y Audiencias Provinciales. Devuelve UNA página (10 resultados, del más reciente al más antiguo) con ROJ, "
+        "ECLI, fecha, datos del CENDOJ, su resumen (NO es texto judicial) y el enlace oficial. Para el texto, leer_cendoj. "
+        "texto: 2-4 términos técnicos (todos deben aparecer) o \"frase exacta\". organo acota tribunal y sala (p. ej. "
+        "'ts civil'); sin organo, todo el Supremo. Fechas AAAA-MM-DD. Lento (5 s por petición, cola compartida): una o "
+        "dos búsquedas precisas.",
+        {"texto": T, "organo": ORGANO, "desde": {"type": "string", "maxLength": 10},
+         "hasta": {"type": "string", "maxLength": 10}, "roj": {"type": "string", "maxLength": 40},
+         "ecli": {"type": "string", "maxLength": 60}, "pagina": PAGINA}, []),
+    "leer_cendoj": (lambda **a: cendoj_remoto.llamar("leer_cendoj", **a),
+        "Texto LITERAL de una resolución del CENDOJ (por ROJ, ECLI o reference), extraído de su PDF oficial: entera o "
+        "solo una sección (ficha, preambulo, antecedentes, fundamentos, fallo, voto; con numero_seccion, p. ej. el "
+        "fundamento 3). Volver a pedir otra sección de una ya leída no gasta lecturas. Hay un tope diario de "
+        f"{cendoj_remoto.LECTURAS_DIA} sentencias distintas compartido por todos: lee solo las necesarias y solo la "
+        "sección útil. Cítalo tal cual con su URL.",
+        {"roj": {"type": "string", "maxLength": 40}, "ecli": {"type": "string", "maxLength": 60},
+         "reference": {"type": "string", "maxLength": 20},
+         "seccion": {"type": "string", "enum": ["ficha", "preambulo", "antecedentes", "fundamentos", "fallo", "voto"]},
+         "numero_seccion": E}, []),
+    "jurisprudencia_sobre_articulo": (_jurisprudencia_sobre_articulo,
+        "Texto vigente de un artículo (biblioteca + BOE) y una página de resoluciones del CENDOJ que lo mencionan (TS, "
+        "AN, TSJ, AP; organo para acotar, p. ej. 'ts civil'). ley: 'Código Civil', 'LEC' o BOE-A-…; articulo: '1902'.",
+        {"ley": T, "articulo": {"type": "string", "maxLength": 20}, "organo": ORGANO, "pagina": PAGINA},
+        ["ley", "articulo"]),
+}
+HERRAMIENTAS.update(CENDOJ)
+
 
 def argumentos_validos(props, requeridos, argumentos):
     """Valida tipos, longitudes y valores permitidos. Devuelve solo los argumentos conocidos."""
@@ -445,8 +489,12 @@ reciente, anno_desde. Para «N sentencias sobre X», elige las N más pertinente
 6. Si un texto es demasiado largo, la herramienta indica las partes: pídelo por secciones, no lo resumas.
 7. Si una resolución o norma que debería estar no está, o un texto/enlace tiene errores, llama a informar_incidencia
    (sin datos personales) y sigue con tu respuesta.
-Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias: herramientas *_cendoj del conector de escritorio de FreeIuris4All
-(si no están en tu lista, dilo y ofrece el buscador oficial https://www.poderjudicial.es/search/)."""
+8. Tribunal Supremo, Audiencia Nacional, TSJ y Audiencias: buscar_cendoj SIEMPRE con organo ('ts civil', 'ts penal',
+   'ts contencioso', 'ts social'…) y, si se puede, desde (AAAA-MM-DD); elige por la ficha y lee con leer_cendoj solo la
+   sección útil (fundamentos N o fallo). «Jurisprudencia sobre el art. X» -> jurisprudencia_sobre_articulo. Es lento
+   (5 s por petición) y hay un tope diario de lecturas compartido: búsquedas precisas, pocas lecturas. El "Resumen del
+   CENDOJ" no es texto judicial. Si el CENDOJ muestra su captcha o se acaba el tope, dilo y ofrece el buscador oficial
+   https://www.poderjudicial.es/search/ (no reintentes)."""
 # Herramientas cuyas búsquedas son por referencia (número, asunto, artículo): si fallan, es una incidencia automática.
 # Las de búsqueda libre NO se registran nunca: sus palabras podrían contener datos de quien pregunta.
 POR_REFERENCIA = {"leer_sentencia", "leer_tjue", "leer_articulo", "estado_ley"}
@@ -466,7 +514,7 @@ def responder(peticion, sesion):
         return {"tools": [{"name": n, "description": d,
                            "inputSchema": {"type": "object", "properties": p, "required": r},
                            "annotations": {"readOnlyHint": n != "informar_incidencia",
-                                           "openWorldHint": n in ("buscar_ley", "estado_ley", "leer_articulo")}}
+                                           "openWorldHint": n in ("buscar_ley", "estado_ley", "leer_articulo", *CENDOJ)}}
                           for n, (_, d, p, r) in HERRAMIENTAS.items()]}
     if metodo == "tools/call":
         nombre = params.get("name")
@@ -475,12 +523,15 @@ def responder(peticion, sesion):
         funcion, _, props, requeridos = HERRAMIENTAS[nombre]
         try:
             args = argumentos_validos(props, requeridos, params.get("arguments") or {})
-            if not _turnos.acquire(timeout=30):
-                raise ValueError("El servidor está muy ocupado; inténtalo de nuevo en un momento.")
-            try:
+            if nombre in CENDOJ:  # esperan en la cola del CENDOJ, no ocupan los turnos de la biblioteca
                 texto, error = funcion(**args), False
-            finally:
-                _turnos.release()
+            else:
+                if not _turnos.acquire(timeout=30):
+                    raise ValueError("El servidor está muy ocupado; inténtalo de nuevo en un momento.")
+                try:
+                    texto, error = funcion(**args), False
+                finally:
+                    _turnos.release()
         except (ValueError, TypeError, sqlite3.Error) as e:  # error de uso: se le explica a la IA
             texto, error = f"Error: {e}", True
             # No cuenta como incidencia un apartado mal pedido por la IA (la respuesta ya le dice cuáles hay).
@@ -546,7 +597,8 @@ class Manejador(BaseHTTPRequestHandler):
             self.send_header("Content-Type", f"{tipo}; charset=utf-8")
         self.send_header("Content-Length", str(len(cuerpo)))
         self.end_headers()
-        self.wfile.write(cuerpo)
+        if self.command != "HEAD":
+            self.wfile.write(cuerpo)
 
     def json(self, estado, datos, cabeceras=()):
         self.enviar(estado, json.dumps(datos, ensure_ascii=False).encode("utf-8"), cabeceras=cabeceras)
@@ -606,6 +658,35 @@ class Manejador(BaseHTTPRequestHandler):
         estado, respuesta = aportes.aportar(self.rfile.read(largo), ip)
         self.json(estado, respuesta)
 
+    def cuerpo(self, maximo):
+        """Cuerpo de la petición, con Content-Length o por trozos (chunked: así lo envía Gemini al comprobar la dirección).
+        Devuelve bytes, "grande" si pasa de maximo o None si no hay cuerpo válido."""
+        if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+            datos = b""
+            while True:
+                try:
+                    n = int(self.rfile.readline(100).split(b";")[0].strip() or b"x", 16)
+                except ValueError:
+                    return None
+                if n == 0:
+                    while self.rfile.readline(1000).strip():  # cabeceras finales (trailers), si las hay
+                        pass
+                    return datos or None
+                if len(datos) + n > maximo:
+                    return "grande"
+                datos += self.rfile.read(n)
+                self.rfile.readline(10)  # el \r\n que cierra cada trozo
+        try:
+            largo = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return None
+        if largo > maximo:
+            return "grande"
+        return self.rfile.read(largo) if largo > 0 else None
+
+    def do_HEAD(self):  # Gemini comprueba la dirección con HEAD antes de conectarse: mismas cabeceras que GET, sin cuerpo
+        self.do_GET()
+
     def do_POST(self):
         ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
         if self.path.split("?")[0] == "/incidencia":
@@ -618,16 +699,13 @@ class Manejador(BaseHTTPRequestHandler):
             return self.json(429, {"jsonrpc": "2.0", "id": None, "error": {
                 "code": -32000, "message": f"Demasiadas peticiones (máximo {LIMITE_MINUTO} por minuto)."}},
                 cabeceras=[("Retry-After", "10")])
-        try:
-            largo = int(self.headers.get("Content-Length") or 0)
-        except ValueError:
-            largo = -1
-        if not 0 < largo <= MAX_PETICION:
+        cuerpo = self.cuerpo(MAX_PETICION)
+        if not isinstance(cuerpo, bytes):
             self.close_connection = True
-            return self.json(413 if largo > MAX_PETICION else 400, {"jsonrpc": "2.0", "id": None, "error": {
+            return self.json(413 if cuerpo == "grande" else 400, {"jsonrpc": "2.0", "id": None, "error": {
                 "code": -32600, "message": f"La petición debe tener cuerpo y ocupar menos de {MAX_PETICION} bytes."}})
         try:
-            mensaje = json.loads(self.rfile.read(largo))
+            mensaje = json.loads(cuerpo)
         except ValueError:
             return self.json(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "JSON no válido"}})
         sesion = (self.headers.get("Mcp-Session-Id") or "")[:100]

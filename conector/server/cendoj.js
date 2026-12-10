@@ -11,7 +11,8 @@ import { partesTs } from "./ts.js";
 
 const S = "https://www.poderjudicial.es/search/";
 const PAUSA = 5000;
-export const LECTURAS_MAX = 20;
+// 20 en el conector de cada usuario; el servidor web (servidor/cendoj_puente.mjs) fija su propio tope diario compartido.
+export const LECTURAS_MAX = parseInt(process.env.FREEIURIS_LECTURAS_MAX || "20", 10) || 20;
 const POR_PAGINA = 10;
 const MAX_TEXTO = 100_000;  // caracteres por respuesta; si no cabe, se pide por secciones
 const CABECERAS = { "User-Agent": "FreeIuris4All-conector/1.0 (+https://freeiurisesp-3fec0.web.app)",

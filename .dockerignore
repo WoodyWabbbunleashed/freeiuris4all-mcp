@@ -1,3 +1,4 @@
 *
 !servidor/
 servidor/__pycache__/
+!conector/server/
