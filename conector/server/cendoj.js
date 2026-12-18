@@ -15,7 +15,7 @@ const PAUSA = 5000;
 export const LECTURAS_MAX = parseInt(process.env.FREEIURIS_LECTURAS_MAX || "20", 10) || 20;
 const POR_PAGINA = 10;
 const MAX_TEXTO = 100_000;  // caracteres por respuesta; si no cabe, se pide por secciones
-const CABECERAS = { "User-Agent": "FreeIuris4All-conector/1.0 (+https://freeiurisesp-3fec0.web.app)",
+const CABECERAS = { "User-Agent": "FreeIuris4All-conector/1.0 (+https://freeiuris4all.com)",
   "Referer": S + "indexAN.jsp", "Accept-Language": "es-ES,es;q=0.9" };
 export const AVISO_CAPTCHA = "El CENDOJ ha mostrado su control de descargas (captcha). El conector se ha parado y no " +
   "hará más peticiones al CENDOJ en esta sesión. La sentencia se puede consultar directamente en el buscador oficial: " +

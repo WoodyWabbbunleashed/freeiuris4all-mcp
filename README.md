@@ -81,6 +81,6 @@ python servidor/servidor.py          # servidor en http://127.0.0.1:8000/mcp (Ct
 ```
 
 Configuración por variables de entorno: `FREEIURIS_WEB` (dirección de la web; por defecto
-https://freeiurisesp-3fec0.web.app), `FREEIURIS_DATOS`, `HOST`, `PORT`, `LIMITE_MINUTO`.
+https://freeiuris4all.com), `FREEIURIS_DATOS`, `HOST`, `PORT`, `LIMITE_MINUTO`.
 
 Publicarlo en Internet: ver [DESPLEGAR.md](DESPLEGAR.md).

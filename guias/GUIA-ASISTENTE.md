@@ -423,7 +423,7 @@ Mientras `ASISTENTE_URL` esté vacía, el botón del chat **ya aparece** en toda
    Aquí va **solo la dirección**, nunca la clave.
 4. Guarda.
 5. Comprueba que la dirección de tu web está en `origenes_permitidos` de `ajustes.ini` (en GitHub, apartado 4.3).
-   Ya vienen `https://freeiurisesp-3fec0.web.app` y `http://localhost:8765` (la vista previa local). Si un día
+   Ya vienen `https://freeiuris4all.com` y `http://localhost:8765` (la vista previa local). Si un día
    usas un dominio propio, **añádelo** separado por una coma; si no, el asistente responderá "Origen no permitido".
 6. Regenera la web: en una terminal, dentro de `Documentos\FreeIuris4All`, escribe `python web/generar.py`
    (unos 25 minutos) y después `python web/sitemap.py`.

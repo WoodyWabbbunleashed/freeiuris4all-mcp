@@ -29,7 +29,9 @@ TITULOS = {"buscar_sentencias": "Buscar en el Tribunal Constitucional", "leer_se
 
 
 def herramientas_remotas():
-    lista = servidor.responder({"method": "tools/list"}, "")["tools"]
+    # El servidor web trae también las del CENDOJ; el conector las hace en local (desde el PC del usuario): fuera.
+    lista = [h for h in servidor.responder({"method": "tools/list"}, "")["tools"]
+             if h["name"] not in {"buscar_cendoj", "leer_cendoj", "jurisprudencia_sobre_articulo"}]
     assert {h["name"] for h in lista} == set(TITULOS), "faltan títulos de herramientas"
     for h in lista:
         h["title"] = TITULOS[h["name"]]

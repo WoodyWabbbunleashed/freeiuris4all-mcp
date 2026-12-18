@@ -29,7 +29,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 MAX_CUERPO = 64 * 1024
 CLAVE = os.environ.get("FREELLMAPI_KEY", "").strip()
-WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstrip("/")
+WEB = os.environ.get("FREEIURIS_WEB", "https://freeiuris4all.com").rstrip("/")
 
 FUENTES = {  # función de ajustes.ini -> herramientas del servidor MCP público (README del MCP)
     "tc_sentencias": ["buscar_sentencias", "leer_sentencia", "sentencias_por_articulo", "materias",

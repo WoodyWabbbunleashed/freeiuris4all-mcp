@@ -28,7 +28,7 @@ Salida real (`ley="Constitución", articulo="135", fecha="2005-01-01"`):
 ```
 Artículo 135 de Constitución Española. (BOE-A-1978-31229)
 Versión vigente desde 29/12/1978 (en la fecha pedida, 2005-01-01)
-URL: https://freeiurisesp-3fec0.web.app/leyes/constitucion-espanola/#a135
+URL: https://freeiuris4all.com/leyes/constitucion-espanola/#a135
 BOE: https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a135
 DOBLE VERIFICACIÓN: la copia de FreeIuris4All y el BOE en directo COINCIDEN carácter a carácter.
 
@@ -64,8 +64,8 @@ Trampas:
 Salida real (`texto="arrendamientos urbanos"`):
 ```
 Leyes consolidadas del BOE para «arrendamientos urbanos» (más recientes primero):
-BOE-A-1996-5930 · Real Decreto 297/1996, de 23 de febrero, sobre inscripción en el Registro de la Propiedad de los Contratos de Arrendamientos Urbanos. · https://freeiurisesp-3fec0.web.app/leyes/boe-a-1996-5930/
-BOE-A-1994-26003 · Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos. · https://freeiurisesp-3fec0.web.app/leyes/ley-de-arrendamientos-urbanos/
+BOE-A-1996-5930 · Real Decreto 297/1996, de 23 de febrero, sobre inscripción en el Registro de la Propiedad de los Contratos de Arrendamientos Urbanos. · https://freeiuris4all.com/leyes/boe-a-1996-5930/
+BOE-A-1994-26003 · Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos. · https://freeiuris4all.com/leyes/ley-de-arrendamientos-urbanos/
 ```
 - Ordena por fecha, no por importancia: lee los títulos y elige la ley principal (no el reglamento, la orden o la
   ley que «modifica»).
@@ -82,7 +82,7 @@ BOE-A-1994-26003 · Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos.
 Vigencia desde: 01/01/1995 · Derogada: no · Anulada: no
 Última actualización en el BOE: 20261113T084105Z
 Copia de FreeIuris4All: actualización 20261113T084105Z (descargada 2026-12-02) → AL DÍA
-URL: https://freeiurisesp-3fec0.web.app/leyes/ley-de-arrendamientos-urbanos/
+URL: https://freeiuris4all.com/leyes/ley-de-arrendamientos-urbanos/
 BOE: https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003
 ```
 «Última actualización» = la última vez que el BOE consolidó un cambio (13/11/2026 en el ejemplo). Para saber qué
@@ -108,9 +108,9 @@ Salida real (`articulo="18.4"`, `limite=3`):
 82 sentencia(s) del TC citan el artículo 18.4 de una norma que contiene «Constitución» (según el TC; entre paréntesis, los FJ donde lo cita):
 
 STC 140/2024 · 06/11/2024 · Artículo 18.4 de Constitución española, de 27 de diciembre de 1978 (f. 2)
-  https://freeiurisesp-3fec0.web.app/tc/stc-2024-140.html
+  https://freeiuris4all.com/tc/stc-2024-140.html
 STC 92/2024 · 18/06/2024 · Artículo 18.4 de Constitución española, de 27 de diciembre de 1978 (ff. 1, 9)
-  https://freeiurisesp-3fec0.web.app/tc/stc-2024-92.html
+  https://freeiuris4all.com/tc/stc-2024-92.html
 […]
 ```
 - Ordenado de la más reciente a la más antigua.
@@ -135,7 +135,7 @@ Salida real (`texto="despido nulo embarazada"`, `limite=3`):
 3 sentencia(s) del TC (un párrafo literal por resolución, el más pertinente):
 
 STC 175/2005 · 04/07/2005 · Fundamento jurídico 1
-URL: https://freeiurisesp-3fec0.web.app/tc/stc-2005-175.html#fj-1
+URL: https://freeiuris4all.com/tc/stc-2005-175.html#fj-1
 Fragmento literal:
 «1. La cuestión que se plantea en el presente recurso de amparo es si las resoluciones judiciales recurridas han
 vulnerado el derecho de la recurrente a la igualdad sin sufrir discriminación por razón de sexo (art. 14 CE), al no
@@ -144,7 +144,7 @@ calificar como nulo su despido, producido cuando se encontraba embarazada.»
 ---
 
 STC 124/2009 · 18/05/2009 · Antecedente 3
-URL: https://freeiurisesp-3fec0.web.app/tc/stc-2009-124.html#antecedente-3
+URL: https://freeiuris4all.com/tc/stc-2009-124.html#antecedente-3
 […]
 ```
 - Mira el apartado: un **Fundamento jurídico** es razonamiento del Tribunal; un **Antecedente** es lo que alegaron
@@ -173,7 +173,7 @@ Submaterias (52; entre paréntesis, nº de resoluciones):
 3633 sentencia(s) del TC en la materia «Conceptos constitucionales >> Derechos fundamentales >> Derecho a la tutela judicial efectiva» y sus submaterias (descriptor del TC y FJ donde aparece):
 
 STC 70/2026 · 19/10/2026 · Conceptos constitucionales >> Derechos fundamentales >> Derecho a la tutela judicial efectiva >> Derecho de acceso a la jurisdicción (ff. 2 y 3)
-  https://freeiurisesp-3fec0.web.app/tc/stc-2026-70.html
+  https://freeiuris4all.com/tc/stc-2026-70.html
 ```
 - La `ruta` debe copiarse **exacta** de `materias` (separador ` >> `). Baja nivel a nivel: raíz → rama → materia.
 - Las raíces útiles: `Conceptos constitucionales` (derechos, principios, poderes, justicia constitucional),
@@ -193,7 +193,7 @@ Salida real (`numero=292, anno=2000, seccion="fundamentos", numero_seccion=7`):
 ```
 STC 292/2000 · 30/11/2000 · Fundamento jurídico 7
 Pleno · Recurso de inconstitucionalidad
-URL: https://freeiurisesp-3fec0.web.app/tc/stc-2000-292.html#fj-7
+URL: https://freeiuris4all.com/tc/stc-2000-292.html#fj-7
 Fuente: BOE BOE-T-2001-332 (publicación oficial): https://www.boe.es/diario_boe/txt.php?id=BOE-T-2001-332
 SHA-256 del XML original del BOE: a89cab02[…]
 
@@ -216,7 +216,7 @@ disposición y de control sobre los datos personales […]
 Tribunal de Justicia en español (EUR-Lex). Salida real (`texto="cláusula suelo"`):
 ```
 STJUE de 09/07/2020, C-452/18 · 09/07/2020 · Punto 58
-URL: https://freeiurisesp-3fec0.web.app/tjue/62018cj0452.html#punto-58
+URL: https://freeiuris4all.com/tjue/62018cj0452.html#punto-58
 Fragmento literal:
 «Resulta del auto de remisión que, mediante el contrato de novación, Ibercaja Banco y XZ acordaron […]»
 ```
@@ -224,7 +224,7 @@ Fragmento literal:
 ```
 STJUE de 14/03/2013, C‑415/11 · 14/03/2013 · Punto 50
 ECLI:EU:C:2013:164 · Petición de decisión prejudicial planteada por el Juzgado de lo Mercantil nº 3 de Barcelona. · Mohamed Aziz contra Caixa d’Estalvis de Catalunya, Tarragona i Manresa (Catalunyacaixa).
-URL: https://freeiurisesp-3fec0.web.app/tjue/62011cj0415.html#punto-50
+URL: https://freeiuris4all.com/tjue/62011cj0415.html#punto-50
 Fuente: EUR-Lex (Oficina de Publicaciones de la UE), texto en español; […]
 
 === TEXTO LITERAL ===

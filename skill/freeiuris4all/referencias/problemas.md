@@ -57,7 +57,7 @@ enteras sin `#fj-N`. Cita la sentencia con el enlace general.
 
 `Error: la biblioteca FreeIuris4All no responde ahora (…)`: el servidor gratuito se duerme cuando nadie lo usa y
 tarda unos segundos en despertar; el conector ya reintenta solo. Si aun así falla, espera un minuto y repite **una**
-vez. Si sigue, díselo al usuario y ofrécele la web: https://freeiurisesp-3fec0.web.app (buscador en `/buscar/`).
+vez. Si sigue, díselo al usuario y ofrécele la web: https://freeiuris4all.com (buscador en `/buscar/`).
 
 ## Sin herramientas
 

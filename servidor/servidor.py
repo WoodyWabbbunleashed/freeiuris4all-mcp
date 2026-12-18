@@ -10,7 +10,7 @@ NO incluye el CENDOJ: un servidor central consultando el CENDOJ para todos serí
 
 Arranque local:  python servidor/servidor.py      → http://127.0.0.1:8000/mcp
 Configuración (variables de entorno, todas opcionales):
-  FREEIURIS_WEB    dirección de la web (por defecto https://freeiurisesp-3fec0.web.app). Cambiarla al tener dominio.
+  FREEIURIS_WEB    dirección de la web (por defecto https://freeiuris4all.com). Cambiarla al tener dominio.
   FREEIURIS_DATOS  ruta de mcp_publico.sqlite
   HOST, PORT       dónde escucha (por defecto 127.0.0.1 y 8000; en Docker 0.0.0.0 y el PORT del alojamiento)
   LIMITE_MINUTO    peticiones por minuto y por IP (por defecto 60)
@@ -35,11 +35,11 @@ import boe
 import cendoj_remoto
 import incidencias
 
-WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstrip("/")
+WEB = os.environ.get("FREEIURIS_WEB", "https://freeiuris4all.com").rstrip("/")
 DATOS = Path(os.environ.get("FREEIURIS_DATOS", Path.home() / "FreeIuris4All-datos" / "mcp_publico.sqlite"))
 LIMITE_MINUTO = int(os.environ.get("LIMITE_MINUTO", "60"))
 # Webs cuyo formulario de incidencias puede enviar a /incidencia (además de la propia FREEIURIS_WEB).
-ORIGENES_WEB = {WEB, WEB.replace(".web.app", ".firebaseapp.com"), "http://localhost:8765"} | set(filter(None, os.environ.get("ORIGENES_WEB", "").split(",")))
+ORIGENES_WEB = {WEB, "https://www.freeiuris4all.com", "https://freeiurisesp-3fec0.web.app", "https://freeiurisesp-3fec0.firebaseapp.com", "http://localhost:8765"} | set(filter(None, os.environ.get("ORIGENES_WEB", "").split(",")))
 MAX_PETICION = 64 * 1024      # bytes de una petición
 MAX_ARGUMENTO = 300           # caracteres de un argumento de texto
 MAX_TEXTO = 120_000           # caracteres de texto literal por respuesta (si no cabe, se pide por secciones)

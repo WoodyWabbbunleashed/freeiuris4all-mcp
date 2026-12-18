@@ -21,7 +21,7 @@ Fíjate sobre todo en **por qué** se elige cada paso y en los errores que se ev
 ```
 Artículo 55 de Real Decreto Legislativo 2/2015, […] Estatuto de los Trabajadores. (BOE-A-2015-11430)
 Versión vigente desde 03/04/2025 (vigente hoy)
-URL: https://freeiurisesp-3fec0.web.app/leyes/estatuto-de-los-trabajadores/#a55
+URL: https://freeiuris4all.com/leyes/estatuto-de-los-trabajadores/#a55
 DOBLE VERIFICACIÓN: […] COINCIDEN carácter a carácter.
 === TEXTO LITERAL ===
 […]
@@ -34,7 +34,7 @@ b) El de las trabajadoras embarazadas, desde la fecha de inicio del embarazo has
 **Paso 2 — el TC.** `buscar_sentencias(texto="despido nulo embarazada")` devuelve, entre otras:
 ```
 STC 92/2008 · 21/07/2008 · Antecedente 4
-URL: https://freeiurisesp-3fec0.web.app/tc/stc-2008-92.html#antecedente-4
+URL: https://freeiuris4all.com/tc/stc-2008-92.html#antecedente-4
 Fragmento literal:
 «Considera, por todo ello, vulnerados los arts. 14 y 24.1 CE, por no haberse aplicado la norma que claramente
 establece que el despido de una trabajadora embarazada ha de ser declarado nulo, […]»
@@ -58,13 +58,13 @@ embarazo por la empresa; el FJ 8 resuelve la otra queja: la nulidad del art. 55.
 > **Normativa.** Art. 55.5 b) ET:
 > «Será también nulo el despido, en los siguientes supuestos: […] b) El de las trabajadoras embarazadas, desde la fecha
 > de inicio del embarazo hasta el comienzo del periodo de suspensión a que se refiere la letra a); […]»
-> — https://freeiurisesp-3fec0.web.app/leyes/estatuto-de-los-trabajadores/#a55
+> — https://freeiuris4all.com/leyes/estatuto-de-los-trabajadores/#a55
 >
 > **Tribunal Constitucional.** STC 92/2008, de 21 de julio, FJ 8:
 > «[…] la nulidad del despido tiene en el art. 55.5 b) LET un carácter automático, vinculado exclusivamente a la
 > acreditación del embarazo de la trabajadora y a la no consideración del despido como procedente por motivos no
 > relacionados con el mismo.»
-> — https://freeiurisesp-3fec0.web.app/tc/stc-2008-92.html#fj-8
+> — https://freeiuris4all.com/tc/stc-2008-92.html#fj-8
 >
 > **Análisis.** […] (la sentencia interpreta la redacción de la Ley 39/1999; la actual mantiene el supuesto en el
 > art. 55.5 b) ET 2015. Conviene completar con el Supremo, Sala de lo Social: `buscar_cendoj('"despido nulo" embarazada', organo="ts social")`.)
@@ -131,7 +131,7 @@ pon el ECLI para que no haya duda.)
 `leer_articulo("Constitución", "135", fecha="2005-01-01")`:
 ```
 Versión vigente desde 29/12/1978 (en la fecha pedida, 2005-01-01)
-URL: https://freeiurisesp-3fec0.web.app/leyes/constitucion-espanola/#a135
+URL: https://freeiuris4all.com/leyes/constitucion-espanola/#a135
 === TEXTO LITERAL ===
 Artículo 135
 1. El Gobierno habrá de estar autorizado por ley para emitir Deuda Pública o contraer crédito.
@@ -184,7 +184,7 @@ sentencia) y el TC (`sentencias_por_materia("Conceptos procesales >> Proceso civ
 ```
 STC 292/2000 · 30/11/2000 · Fundamento jurídico 7
 Pleno · Recurso de inconstitucionalidad
-URL: https://freeiurisesp-3fec0.web.app/tc/stc-2000-292.html#fj-7
+URL: https://freeiuris4all.com/tc/stc-2000-292.html#fj-7
 === TEXTO LITERAL ===
 7. De todo lo dicho resulta que el contenido del derecho fundamental a la protección de datos consiste en un poder de
 disposición y de control sobre los datos personales que faculta a la persona para decidir cuáles de esos datos

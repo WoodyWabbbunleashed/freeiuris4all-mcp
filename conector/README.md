@@ -42,4 +42,4 @@ distintas por conversación. Si el CENDOJ pide una comprobación de seguridad, e
   técnico (herramienta, referencia y error) para corregirlo. Nunca envía tu pregunta ni datos personales.
 
 Código abierto (licencia MIT): https://github.com/WoodyWabbbunleashed/freeiuris4all-mcp
-Web: https://freeiurisesp-3fec0.web.app
+Web: https://freeiuris4all.com

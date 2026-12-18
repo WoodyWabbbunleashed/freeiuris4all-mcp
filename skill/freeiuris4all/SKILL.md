@@ -45,7 +45,7 @@ y el 3 de la sección siguiente. No inventes sentencias del Supremo para rellena
 1. **Comprueba** la lista de herramientas (también con prefijo). Si están, úsalas y olvida esta sección.
 2. **Da los pasos, cortos, según dónde esté** (si no lo sabes, da los dos primeros):
    - **Claude de escritorio (Windows o Mac)**, la única vía con **Tribunal Supremo, Audiencia Nacional, TSJ y
-     Audiencias**: descargar `FreeIuris4All.mcpb` en https://freeiurisesp-3fec0.web.app/conecta-tu-ia/ y hacer doble clic
+     Audiencias**: descargar `FreeIuris4All.mcpb` en https://freeiuris4all.com/conecta-tu-ia/ y hacer doble clic
      (o Configuración → Aplicación de escritorio → «Administrar» junto a Extensiones → Configuración avanzada →
      «Instalar extensión…»). Después, cerrar Claude del todo y abrirlo.
    - **claude.ai en la web o el móvil** (biblioteca TC, TJUE y BOE; sin Supremo): Personalizar → Conectores → «+ Añadir»
@@ -55,10 +55,10 @@ y el 3 de la sección siguiente. No inventes sentencias del Supremo para rellena
      FreeIuris4All encendido. Luego repetir la pregunta en un chat nuevo.
    - **Si ya lo tenía y no aparece**: ese interruptor apagado es la causa más común; si está encendido, cerrar Claude
      del todo y abrirlo; en escritorio, mirar Configuración → Aplicación de escritorio → Extensiones por si da error.
-   - Otras IA: https://freeiurisesp-3fec0.web.app/guia/
+   - Otras IA: https://freeiuris4all.com/guia/
 3. **Mientras, respaldo sin inventar** (solo si tienes búsqueda o lectura web):
    - Lee las páginas públicas de FreeIuris4All, que tienen el mismo texto literal: STC
-     `https://freeiurisesp-3fec0.web.app/tc/stc-AAAA-N.html`, autos `…/tc/atc-AAAA-N.html` (anclas `#fj-N`, `#fallo`),
+     `https://freeiuris4all.com/tc/stc-AAAA-N.html`, autos `…/tc/atc-AAAA-N.html` (anclas `#fj-N`, `#fallo`),
      TJUE `…/tjue/`, leyes `…/leyes/`. Tu memoria puede proponer **qué** página abrir; lo que cites sale **solo** de la
      página leída. Si la página no dice lo que recordabas, descártalo.
    - Supremo y demás: cita solo resoluciones cuya página oficial (poderjudicial.es) hayas abierto y leído en esta
@@ -70,7 +70,7 @@ y el 3 de la sección siguiente. No inventes sentencias del Supremo para rellena
 
 Ejemplo de respuesta (sin herramientas, piden 5 sentencias del Supremo):
 > No tengo el conector de FreeIuris4All en este chat, y sin él no te cito sentencias para no inventarlas. Para el
-> Supremo necesitas Claude de escritorio: descarga FreeIuris4All.mcpb en https://freeiurisesp-3fec0.web.app/conecta-tu-ia/,
+> Supremo necesitas Claude de escritorio: descarga FreeIuris4All.mcpb en https://freeiuris4all.com/conecta-tu-ia/,
 > haz doble clic, reinicia Claude y en el chat pulsa «+» → «Conectores» y enciende FreeIuris4All. Si ya lo tienes,
 > comprueba ese interruptor. Mientras, puedes buscarlas tú en https://www.poderjudicial.es/search/ con
 > «responsabilidad médica» y «lex artis», Tribunal Supremo, Sala de lo Civil (o de lo Contencioso si fue la sanidad
@@ -190,7 +190,7 @@ Usa siempre esta forma (más ejemplos y casos especiales en `referencias/citas.m
 > «De todo lo dicho resulta que el contenido del derecho fundamental a la protección de datos consiste en un poder
 > de disposición y de control sobre los datos personales […]»
 >
-> — STC 292/2000, de 30 de noviembre, FJ 7 · https://freeiurisesp-3fec0.web.app/tc/stc-2000-292.html#fj-7
+> — STC 292/2000, de 30 de noviembre, FJ 7 · https://freeiuris4all.com/tc/stc-2000-292.html#fj-7
 ```
 
 - La referencia sale de la cabecera de la herramienta (`STC 292/2000 · 30/11/2000 · Fundamento jurídico 7`).

@@ -24,7 +24,7 @@ AVISO = ("Texto del BOE consolidado (sin valor jurídico oficial según el propi
 _turno = threading.Lock()  # una petición al BOE cada vez, con 1 s entre ellas, para todos los usuarios
 _ultima = 0.0
 abrir = None  # lo pone servidor.py: función que abre mcp_publico.sqlite en solo lectura
-WEB = os.environ.get("FREEIURIS_WEB", "https://freeiurisesp-3fec0.web.app").rstrip("/")
+WEB = os.environ.get("FREEIURIS_WEB", "https://freeiuris4all.com").rstrip("/")
 # Página de cada ley en la web de FreeIuris4All (la crea scripts/leyes_web.py). Ancla del artículo = la del BOE.
 PAGINAS = json.loads(Path(__file__).with_name("leyes_web.json").read_text(encoding="utf-8"))
 

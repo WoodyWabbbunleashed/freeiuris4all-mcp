@@ -151,7 +151,7 @@ def main():
         literal = json.loads(directo)["result"]["content"][0]["text"]
         fragmento = literal.split("Fragmento literal:")[1].strip().split("\n")[0]
         assert fragmento and fragmento in texto, "el fragmento literal no llega intacto"
-        assert "https://freeiurisesp-3fec0.web.app/tc/stc-" in texto and "#" in texto
+        assert "https://freeiuris4all.com/tc/stc-" in texto and "#" in texto
         llamada = [r for r in recibidas if r["messages"][-1]["role"] == "tool"][-1]
         assert llamada["messages"][0]["role"] == "system" and "FreeIuris4All" in llamada["messages"][0]["content"]
         assert {t["function"]["name"] for t in recibidas[0]["tools"]} >= {"buscar_sentencias", "leer_articulo"}

@@ -25,7 +25,7 @@ import preparar_datos as pd  # noqa: E402  (importa tc.py, generar.py y tjue_web
 sys.path.insert(0, str(AQUI.parent / "servidor"))
 import servidor  # noqa: E402
 
-WEB = "https://freeiurisesp-3fec0.web.app"
+WEB = "https://freeiuris4all.com"
 with socket.socket() as s:
     s.bind(("127.0.0.1", 0))
     PUERTO = s.getsockname()[1]
